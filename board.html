@@ -143,7 +143,7 @@ body:not([data-tab="log"]) #logPage{display:none!important}
 
 /* 자료 : 목록 → 한 장씩 넘겨 보는 슬라이드 */
 /* 자료 칸 안은 흰 바탕 (사용자 10/29 "자료 쪽은 칸 안 배경은 흰색으로 하자") — 칸 안에서만 색 값을 밝은 화면용으로 바꿔 씀 */
-.slide,.rep-card{--surface:#FFFFFF;--bg:#FFFFFF;--sunken:#F3F5F8;--ink:#172131;--ink-2:#475366;--muted:#5F6A7D;--line:#D5DCE5;--c1:#1A64C4;--c2:#0A7466;--c3:#985A05;--c4:#B8323C;--c5:#357029;--up:#B8323C;--down:#0A7466;--bar0:#E3A740;--bar1:#1A64C4;color:var(--ink);color-scheme:light}   /* 흰 바탕 글씨 대비 4.5 이상 (사용자 "거기에 맞춰서 색도 시인성 좋게") */
+.slide,.rep-card{--surface:#FFFFFF;--bg:#FFFFFF;--sunken:#F3F5F8;--ink:#172131;--ink-2:#475366;--muted:#5F6A7D;--line:#D5DCE5;--c1:#1A64C4;--c2:#0A7466;--c3:#985A05;--c4:#B8323C;--c5:#357029;--up:#B8323C;--down:#0A7466;--bar0:#E3A740;--bar1:#1A64C4;--em:#B0186E;color:var(--ink);color-scheme:light}   /* 흰 바탕 글씨 대비 4.5 이상 (사용자 "거기에 맞춰서 색도 시인성 좋게") · --em = 장 강조 띠 마젠타 (흰 바탕 대비 6.6, 문서 양식 11/21 '조치·핵심어만 마젠타 굵게', 11/27) */
 /* 보고서 카드 작게 (사용자 11/17 "네모칸이 너무크다 날짜 제목 장수 정도만 보이고 카드 크기를 좀 줄일까") : 날짜 · 장수 한 줄 + 제목 두 줄까지, 부제는 열었을 때만 */
 .rep-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .rep-card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-left:5px solid var(--k,var(--c1));border-radius:12px;background:var(--surface);cursor:pointer;min-width:0}
@@ -185,7 +185,7 @@ body:not([data-tab="rep"]):not([data-tab="pow"]) #repSel,body:not([data-tab="rep
 .rep-item.on>.rep-card{outline:3px solid #1A64C4;outline-offset:-1px}
 .btn.del.arm{background:var(--red);border-color:var(--red);color:var(--accent-ink)}
 .slide{display:flex;flex-direction:column;gap:16px;padding:clamp(18px,3.4vw,40px);border:1px solid var(--line);border-top:5px solid var(--sc,var(--c1));border-radius:16px;background:var(--surface);min-height:340px;overflow:auto;touch-action:pan-y;user-select:none}
-.slide.k-title .s-title{font-size:clamp(24px,3.4vw,42px)}
+.slide.k-title .s-title{font-size:clamp(26px,3.4vw,42px)}
 .slide.k-image{padding:0;gap:0;border-top:1px solid var(--line);background:#FFFFFF;aspect-ratio:auto;min-height:0;overflow:hidden}
 .s-img{display:block;width:100%;height:auto}
 .slide.k-image .s-pg{display:none}
@@ -200,36 +200,43 @@ body:not([data-tab="rep"]):not([data-tab="pow"]) #repSel,body:not([data-tab="rep
 .dot{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}
 .dot.on{background:var(--accent)}
 .s-kicker{align-self:flex-start;font-size:13px;font-weight:700;letter-spacing:.04em;padding:3px 10px;border-radius:999px;color:var(--sc);background:color-mix(in srgb,var(--sc) 12%,transparent)}
-.s-title{margin:0;font-size:clamp(20px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.25;text-wrap:balance}
-.s-sub{font-size:clamp(14px,1.4vw,17px);color:var(--ink-2)}
+.s-title{margin:0;font-size:clamp(22px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.25;text-wrap:balance}
+.s-sub{font-size:clamp(15px,1.4vw,17px);color:var(--ink-2)}
 .s-big{margin-top:auto;font-size:clamp(40px,7vw,84px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--sc)}
 h3.s-title{padding-left:12px;border-left:4px solid var(--sc)}
-.s-note{margin-top:auto;font-size:12.5px;color:var(--muted)}
+.s-note{margin-top:auto;font-size:14px;color:var(--muted)}
 .s-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .s-stat{padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--k) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--k) 35%,var(--line));border-top:4px solid var(--k);display:flex;flex-direction:column;gap:4px;min-width:0}
-.s-stat .k{font-size:12.5px;color:var(--ink-2)}
-.s-stat .v{font-size:clamp(22px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--k)}
-.s-stat .u{font-size:13px;font-weight:600;color:var(--ink-2);margin-left:4px}
-.s-stat .d{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.s-stat .k{font-size:14px;color:var(--ink-2)}
+.s-stat .v{font-size:clamp(26px,2.8vw,34px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--k)}
+.s-stat .u{font-size:14px;font-weight:600;color:var(--ink-2);margin-left:4px}
+.s-stat .d{font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .up{color:var(--up)!important;font-weight:700}.down{color:var(--down)!important;font-weight:700}   /* 늘어남 = 산호, 줄어듦 = 청록 */
-.s-legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink-2)}
+.s-legend{display:flex;gap:16px;font-size:14px;color:var(--ink-2)}
 .s-legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--bar0)}
 .s-legend span.b::before{background:var(--bar1)}
 .s-bars{display:flex;flex-direction:column;gap:12px}
 .s-group{display:grid;grid-template-columns:minmax(84px,150px) minmax(0,1fr);gap:4px 12px;align-items:center}
-.s-group .g{font-size:13.5px;font-weight:600;color:var(--ink-2);grid-row:span 2}
+.s-group .g{font-size:15px;font-weight:600;color:var(--ink-2);grid-row:span 2}
 .s-bar{display:flex;align-items:center;gap:8px;min-width:0}
 .s-bar i{flex:none;display:block;height:16px;border-radius:4px;background:var(--bar0)}
 .s-bar.b i{background:var(--bar1)}
-.s-bar span{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
+.s-bar span{font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
 .s-tw{overflow-x:auto}
-.s-table{width:100%;border-collapse:collapse;font-size:clamp(13px,1.3vw,15px)}
-.s-table th,.s-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.s-table th:first-child,.s-table td:first-child{text-align:left}
-.s-table th{font-size:12.5px;color:var(--ink);font-weight:700;background:color-mix(in srgb,var(--sc) 22%,transparent)}
+/* 11/27 장 가독성 (총괄 전달, 사용자 판 "참고자료 정리도 좀더 깔끔하게 안될까" · "가독성 시인성 좋게") : 폰 글자 키움 · 표 글 칸 왼쪽 + 줄바꿈, 숫자 칸만 오른쪽 · 줄 · 칸 · 표 줄 강조(em) = 굵게 + 마젠타 띠, 배경 단색 */
+.s-table{width:100%;border-collapse:collapse;font-size:clamp(15px,1.3vw,16px)}
+.s-table th,.s-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.45;white-space:normal;word-break:keep-all;overflow-wrap:break-word}
+.s-table .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:600px){.s-table th,.s-table td{padding:9px 6px}}   /* 폰 : 칸 옆 여백 줄여 숫자 열 많은 표도 옆으로 덜 넘침 (시험 판 실측) */
+.s-table td:first-child{font-weight:600;color:var(--ink)}
+.s-table th{font-size:clamp(14px,1.2vw,15px);color:var(--ink);font-weight:700;background:color-mix(in srgb,var(--sc) 22%,transparent)}
 .s-table tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
-.s-list{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:10px;font-size:clamp(14px,1.5vw,18px);line-height:1.5}
+.s-table tbody tr.em td{font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--em) 13%,var(--surface))}
+.s-table tbody tr.em td:first-child{box-shadow:inset 4px 0 0 var(--em)}
+.s-table tbody tr td.em{font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--em) 16%,var(--surface));box-shadow:inset 3px 0 0 var(--em)}
+.s-list{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:10px;font-size:clamp(16px,1.5vw,18px);line-height:1.55}
 .s-list li::marker{color:var(--sc);font-size:1.2em}
+.s-list li.em{list-style:none;margin-left:-1.2em;padding:7px 12px;border-left:4px solid var(--em);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--em) 13%,var(--surface));font-weight:700;color:var(--ink)}
 
 /* 로그인 (사용자 10/29 "로그인해야 되게, 아이디 비밀번호" → "자동 로그인 말고 아이디 저장만") */
 .auth{max-width:380px;width:100%;margin:6vh auto 0;padding:26px 24px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);display:flex;flex-direction:column;gap:14px}
@@ -1683,6 +1690,8 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   const CK = (i) => 'var(--c' + (i % 5 + 1) + ')';
   const trend = (s) => { const m = /([+-])\d+(?:\.\d+)?%/.exec(String(s)); return m ? (m[1] === '+' ? 'up' : 'down') : ''; };   // '+3.6%' 늘어남, '-0.7%' 줄어듦
   function paintSlide(node, x, i) { node.className = 'slide k-' + (x.type || 'bullets'); node.style.setProperty('--sc', CK(i)); }   // 장 종류는 k- (s- 는 안쪽 요소 이름과 겹침)
+  const cellText = (c) => (c && typeof c === 'object' ? (c.text == null ? '' : String(c.text)) : c == null ? '' : String(c));   // 표 칸 · 글 줄 = 글 또는 {text, em} (11/27)
+  const NUM_CELL = /^[+\-−±▲▼]?\s?\d[\d,.:\/~]*\s*[%a-zA-Z㎡℃\/·]{0,8}[가-힣]{0,2}$/;   // 숫자 칸 : '1,234 kWh' · '+3.6%' · '12건' · '11/27' · '+352 kWh/일' (11/27 표 정렬)
   function slideBody(x) {   // 장 종류 : title · stats · bars · table · bullets · image (PPT 원본 쪽 그림)
     const out = [], t = x.type || 'bullets';
     if (t === 'image') { const im = el('img', 's-img'); im.alt = x.title || '보고서 쪽'; if (x.img) pageUrl(x.img).then((u) => { if (u) im.src = u; }); return [im]; }
@@ -1711,11 +1720,15 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       out.push(box);
     } else if (t === 'table') {
       const w = el('div', 's-tw'), tb = el('table', 's-table'), hr = el('tr'), body = el('tbody');
-      arr(x.head).forEach((h) => hr.append(el('th', null, h)));
-      arr(x.rows).forEach((r) => { const tr = el('tr'); arr(r).forEach((c) => tr.append(el('td', /^[+-]\d+(\.\d+)?%$/.test(String(c)) ? trend(c) : null, String(c)))); body.append(tr); });
+      // 11/27 : 칸 = 글 또는 {text, em}, 줄 = 칸 목록 또는 {cells, em} · 첫 칸 말고 숫자만 있는 열만 오른쪽(.num), 나머지는 왼쪽 + 줄바꿈 · 옛 보고서(글 칸)는 그대로
+      const rows = arr(x.rows).map((r) => (Array.isArray(r) ? { cells: r } : { cells: arr(r && r.cells), em: !!(r && r.em) }));
+      const n = Math.max(arr(x.head).length, ...rows.map((r) => r.cells.length), 0);
+      const num = Array.from({ length: n }, (_, j) => { if (!j) return false; const v = rows.map((r) => cellText(r.cells[j]).trim()).filter((c) => c && !/^[-—–·]$/.test(c)); return v.length > 0 && v.every((c) => NUM_CELL.test(c)); });
+      arr(x.head).forEach((h, j) => hr.append(el('th', num[j] ? 'num' : null, cellText(h))));
+      rows.forEach((r) => { const tr = el('tr', r.em ? 'em' : null); r.cells.forEach((c, j) => { const v = cellText(c), k = [num[j] ? 'num' : '', /^[+-]\d+(\.\d+)?%$/.test(v) ? trend(v) : '', c && typeof c === 'object' && c.em ? 'em' : ''].filter(Boolean).join(' '); tr.append(el('td', k || null, v)); }); body.append(tr); });
       const th = el('thead'); th.append(hr); tb.append(th, body); w.append(tb); out.push(w);
     } else if (t === 'bullets') {
-      const ul = el('ul', 's-list'); arr(x.items).forEach((s) => ul.append(el('li', null, s))); out.push(ul);
+      const ul = el('ul', 's-list'); arr(x.items).forEach((s) => { const o = !!s && typeof s === 'object'; ul.append(el('li', o && s.em ? 'em' : null, o ? cellText(s) : s)); }); out.push(ul);   // 줄 = 글 또는 {text, em} (11/27)
     }
     if (x.note) out.push(el('div', 's-note', x.note));
     return out;
@@ -1929,6 +1942,35 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     window.addEventListener('resize', () => { if (!editing()) fullH = visH(); });
     document.addEventListener('focusin', () => { for (const t of [500, 1000]) setTimeout(kbGuessCheck, t); });
     document.addEventListener('focusout', () => setTimeout(() => { if (!editing()) kbGuessOff(); }, 150));
+    // 12/01 사용자 "메모에 마우스 드래그 할때 하고 나서 렉이 걸리지" · "가끔그래" : 메모 글을 마우스로 끌어 고르다 대화창 위·아래 밖으로 나가면 창이 저절로 굴러
+    //  지난 대화 전부(시험 판 2,322개 · 27만 자)가 골라짐 → 고른 글이 남아 있는 동안 화면 갱신마다 약 48배 무거움 (시험 판 실측, 고른 글을 풀면 원래대로)
+    //  → 마우스로 끄는 동안 고른 글을 누른 글(말풍선) 하나 안으로 잘라 두고, 창은 그 글을 지나쳐 구르지 않게 · 놓았을 때 그 글이 안 보이면 그 글로 되돌림
+    let selHome = null, selOn = false;   // 끄는 중인 글 (마우스 누른 동안만) · 그동안 고름이 바뀌었나
+    $('msgs').addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (e.target === e.currentTarget && e.offsetX >= e.currentTarget.clientWidth) return;   // 굴림 막대 끌기는 그대로
+      selHome = e.target.closest('.msg, .daysep, .typing') || 'blank'; selOn = false;
+    });
+    const homeOf = () => {   // 빈 곳에서 시작했으면 고름 시작점이 든 글
+      if (selHome !== 'blank') return selHome;
+      const s = getSelection(), a = s.anchorNode, b = $('msgs'); if (!a || !b.contains(a)) return null;
+      if (a === b) return b.children[Math.min(s.anchorOffset, b.children.length - 1)] || null;
+      return (a.nodeType === 1 ? a : a.parentElement).closest('#msgs > *');
+    };
+    const selClamp = (h) => {
+      const s = getSelection(); if (!h || !h.isConnected || !s.rangeCount || !s.focusNode || h.contains(s.focusNode)) return;
+      if (!h.contains(s.anchorNode)) { s.removeAllRanges(); return; }
+      const before = s.focusNode.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING;   // 끝이 그 글보다 앞(위)
+      s.setBaseAndExtent(s.anchorNode, s.anchorOffset, h, before ? 0 : h.childNodes.length);
+    };
+    document.addEventListener('selectionchange', () => { if (selHome) { selOn = true; selClamp(homeOf()); } });
+    $('msgs').addEventListener('scroll', () => {   // 저절로 구르는 건 그 글이 창 끝에 걸릴 때까지만
+      const h = selHome && selOn && homeOf(); if (!h || !h.isConnected) return;
+      const b = $('msgs'), br = b.getBoundingClientRect(), r = h.getBoundingClientRect(), k = 40;
+      if (r.top > br.bottom - k) b.scrollTop += r.top - (br.bottom - k); else if (r.bottom < br.top + k) b.scrollTop -= br.top + k - r.bottom;
+    });
+    const selEnd = () => { if (!selHome) return; const h = homeOf(); selHome = null; selClamp(h); setTimeout(() => selClamp(h), 0); requestAnimationFrame(() => selClamp(h)); };   // 놓기 직전 움직임의 고름 알림이 놓은 뒤에 와도 자름
+    window.addEventListener('pointerup', selEnd, true); window.addEventListener('pointercancel', selEnd, true);
     // 끌어다 놓기 (사용자 10/30 "파일 드래그로도 첨부되게") : 창 어디에 놓아도 메모에 첨부, 여러 개면 하나씩 차례로
     let dragN = 0;
     const hasFiles = (e) => Array.from((e.dataTransfer && e.dataTransfer.types) || []).includes('Files');
