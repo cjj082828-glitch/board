@@ -896,30 +896,42 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (!alive()) return '연결 끊김 · 연결되면 확인';
     return at > waitingSince - 2000 && Date.now() - at < 180000 ? '확인 중 · ' + doing.text : '확인 중…';
   }
+  // 12/01 사용자 "새글만 덧붙이게해 기존건 이미 알고잇거나 지나간거아냐?" : 새 글(중간 글 포함)이 올 때마다 대화창 글 2,300여 개를 통째로 다시 그려 한 번에 266 ~ 301ms 멈춤 (시험 판)
+  //  → 그려 둔 글이 앞부분 그대로면 새 글만 뒤에 덧붙임 · 지운 글 · 고친 글 · 순서 바뀜 · 지난 대화 더 읽음 · 날짜 바뀜이면 예전처럼 전부 다시 그림
+  let chatSig = [], chatDay = '', chatLast = '', chatN = 0;   // 그려 둔 글 표시값 · 그린 날 · 마지막 날짜 줄 · 대화창 칸 수 ('확인 중' 빼고)
+  function msgNode(m) {
+    const cls = m.from === 'claude' ? 'claude' : m.from === 'me' ? 'me' : 'sys';
+    const d = el('div', 'msg ' + cls);
+    if (m.img) d.append(attImg(String(m.img)));
+    if (m.file && m.file.id) d.append(attFile(m.file));
+    d.append(document.createTextNode(m.text || ''));
+    if (cls !== 'sys') {
+      const at = el('span', 'at', stamp(m.at).split(' ')[1] || '');
+      if (cls === 'claude' && m.text) at.append(copyBtn(m.text));
+      d.append(at);
+    }
+    return d;
+  }
   function renderChat() {
     const box = $('msgs');
     const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-    box.replaceChildren();
     const all = pastMsgs.concat(chatMsgs.map((m) => Object.assign({}, m, { day: kstToday() })));
-    if (!all.length) box.append(el('div', 'msg sys', '기록 없음'));
-    let lastDay = '';
-    for (const m of all) {
-      if (m.day !== lastDay) {   // 날짜 줄
-        lastDay = m.day; const [y, mo, da] = m.day.split('-').map(Number);
-        box.append(el('div', 'daysep', md(m.day) + ' (' + '일월화수목금토'[new Date(Date.UTC(y, mo - 1, da)).getUTCDay()] + ')' + (m.day === kstToday() ? ' 오늘' : '')));
-      }
-      const cls = m.from === 'claude' ? 'claude' : m.from === 'me' ? 'me' : 'sys';
-      const d = el('div', 'msg ' + cls);
-      if (m.img) d.append(attImg(String(m.img)));
-      if (m.file && m.file.id) d.append(attFile(m.file));
-      d.append(document.createTextNode(m.text || ''));
-      if (cls !== 'sys') {
-        const at = el('span', 'at', stamp(m.at).split(' ')[1] || '');
-        if (cls === 'claude' && m.text) at.append(copyBtn(m.text));
-        d.append(at);
-      }
-      box.append(d);
+    const today = kstToday(), sig = all.map((m) => JSON.stringify([m.day, m.from, m.text || '', m.img || '', m.file || null, m.at]));
+    if (typingEl && typingEl.isConnected) typingEl.remove();
+    const keep = chatSig.length > 0 && chatDay === today && sig.length >= chatSig.length && box.childElementCount === chatN && chatSig.every((x, k) => x === sig[k]);
+    if (!keep) {
+      box.replaceChildren(); chatLast = ''; chatN = 0;
+      if (!all.length) { box.append(el('div', 'msg sys', '기록 없음')); chatN = 1; }
     }
+    for (let k = keep ? chatSig.length : 0; k < all.length; k++) {
+      const m = all[k];
+      if (m.day !== chatLast) {   // 날짜 줄
+        chatLast = m.day; const [y, mo, da] = m.day.split('-').map(Number);
+        box.append(el('div', 'daysep', md(m.day) + ' (' + '일월화수목금토'[new Date(Date.UTC(y, mo - 1, da)).getUTCDay()] + ')' + (m.day === kstToday() ? ' 오늘' : ''))); chatN++;
+      }
+      box.append(msgNode(m)); chatN++;
+    }
+    chatSig = sig; chatDay = today;
     // 11/26 중간 글(mid, PC 훅이 올리는 진행 글 — 사용자 "니가 답변한거처럼 앱에서와 같이")은 답 글처럼 보이되 답으로 안 침 → '확인 중'이 진짜 답이 올 때까지 남음
     const replied = chatMsgs.some((m) => m.from === 'claude' && !m.mid && Date.parse(m.at) > waitingSince - 2000);
     const waiting = waitingSince && !replied && Date.now() - waitingSince < 300000;
