@@ -1112,7 +1112,10 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   }
   // 페이지 4 : 수변전일지 (읽기만, 2026-11-20 사용자 "업무판에 저장하는칸 따로만들어봐 거기저장해 난 거기서 볼수잇나?")
   // 시설팀 입력 페이지(새 저장소 index.html)가 ppld 'sl_<일지 열쇠 해시 16>_<날짜>'에 일지 열쇠로 암호화해 넣은 지침을 풂 — 일지 열쇠는 판 문서 sublog_key(판 키로 암호화)
-  const LOG_TIMES = ['10', '14', '18', '24'];   // 입력 페이지 TIMES 와 같게
+  // 입력 시각 — 날짜별, 앞에서부터 그날 이상인 첫 줄 (입력 페이지 index.html SCHED · log_web_read.py SCHED 와 같게, 사용자 12/3 "9시 13시 18시 24시")
+  const LOG_SCHED = [['2026-12-04', ['09', '13', '18', '24']], ['', ['10', '14', '18', '24']]];
+  const logTimes = (d) => LOG_SCHED.find(([from]) => d >= from)[1];
+  const logH = (t) => String(Number(t));   // '09' → '9'
   const LOG_PAN = [['HV', '특고압 HV-4', 1000, 'MWh'], ['LV4', 'LV-4 전등·전열', 1000, 'MWh'], ['LV5', 'LV-5 냉·난방', 1000, 'MWh'], ['LV9', 'LV-9 일반동력', 1, 'kWh'], ['LV10', 'LV-10 비상동력', 1000, 'MWh']];
   let logKey = null, logPfx = '', logDate = '', logCache = {}, logLy, logKep;   // logLy = 판 문서 sublog_ly (작년 엑셀 값), logKep = 판 문서 kepco_day (한전 일별 kWh, log_kepco.py) — undefined 아직 안 받음, null 판에 없음
   const LOG_WEB = '2026-11-20';   // 일지 웹 시작 — 이 날부터의 작년 값은 일지 웹 문서에서 (log_web_read.py WEB_START 와 같게)
@@ -1191,11 +1194,11 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     return o ? { r: o.r || {}, x: o.x || {}, u: o.u } : null;
   }
   const logVal = (o, id, t) => (o && o.r[id] && o.r[id][t] != null ? String(o.r[id][t]) : '');
-  function logSegs(a, p, pan) {   // 시간대 kWh — null 빈칸, 'neg' 작아짐, 'x' 교체
+  function logSegs(a, p, pan, T) {   // 시간대 kWh — null 빈칸, 'neg' 작아짐, 'x' 교체
     const [id, , mul] = pan;
-    if (a && a.x[id]) return LOG_TIMES.map(() => 'x');
-    const pts = [logVal(p, id, '24'), ...LOG_TIMES.map((t) => logVal(a, id, t))].map(logNum);
-    return LOG_TIMES.map((t, i) => { const x = pts[i], y = pts[i + 1]; if (x == null || y == null || Number.isNaN(x) || Number.isNaN(y)) return null; const d = (y - x) * mul; return d < 0 ? 'neg' : Math.round(d); });
+    if (a && a.x[id]) return T.map(() => 'x');
+    const pts = [logVal(p, id, '24'), ...T.map((t) => logVal(a, id, t))].map(logNum);
+    return T.map((t, i) => { const x = pts[i], y = pts[i + 1]; if (x == null || y == null || Number.isNaN(x) || Number.isNaN(y)) return null; const d = (y - x) * mul; return d < 0 ? 'neg' : Math.round(d); });
   }
   function logUse(a, p, pan) {
     const [id, , mul] = pan;
@@ -1204,7 +1207,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (x == null || y == null || Number.isNaN(x) || Number.isNaN(y)) return null;
     const d = (y - x) * mul; return d < 0 ? 'neg' : Math.round(d);
   }
-  const logLabels = () => { const pts = ['0', ...LOG_TIMES]; return LOG_TIMES.map((t, i) => (pts[i] === '0' && t === '24' ? '하루' : pts[i] + ' ~ ' + t + '시')); };
+  const logLabels = (T) => { const pts = ['0', ...T]; return T.map((t, i) => (pts[i] === '0' && t === '24' ? '하루' : logH(pts[i]) + ' ~ ' + logH(t) + '시')); };
   const logTd = (v, cls) => { const td = el('td', 'v' + (cls ? ' ' + cls : '')); if (v === 'x') { td.textContent = '교체'; td.classList.add('xo'); } else if (v === 'neg') { td.textContent = '확인'; td.classList.add('red'); } else if (typeof v === 'number') td.textContent = logFmt(v); else if (v != null) td.textContent = v; return td; };
   const logTable = (head) => { const t = el('table', 'log-t'); const tr = el('tr'); head.forEach((h) => tr.append(el('th', null, h))); t.append(tr); return t; };
   const logCard = (title, color, ...kids) => { const c = el('div', 'log-card'); if (color) c.style.setProperty('--k', color); c.append(el('h3', null, title)); const sc = el('div', 'log-scroll'); sc.append(kids[0]); c.append(sc, ...kids.slice(1)); return c; };
@@ -1236,6 +1239,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     return (logKep && logKep.d) || {};
   }
   function logViews(d, a, p, w, wp, ly, kep) {
+    const LOG_TIMES = logTimes(d);   // 그날 시각
     const wk = logAdd(d, -7), lk = logAdd(d, -364), out = [];
     const day = LOG_PAN.map((pn) => logUse(a, p, pn)), last = LOG_PAN.map((pn) => logUse(w, wp, pn)), lyv = ly.v;
     const sp = logSpan(d, a, p), spW = logSpan(wk, w, wp), spL = ly.span || { ok: true };   // 작년이 엑셀 값(일지 웹 전)이면 입력 시각을 몰라 그대로 씀
@@ -1261,13 +1265,13 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const gapNote = gap == null ? [] : [el('div', 'log-note' + (gapOut ? ' warn' : ''), (gapOut ? '⚠ ' : '') + '특고압 − 저압 합 = 같은 날 특고압 − 저압 4반 합 (계량 점검, 지난주·작년 비교 아님) : ' + gapTxt + ' kWh (특고압의 ' + (day[0] ? (gap >= 0 ? '+' : '−') + Math.abs(gap / day[0] * 100).toFixed(1) : '-') + '%) — ' + (gapOut ? '눈금 오차 ±300 kWh 밖 → 특고압과 저압 지침을 다른 시각에 읽었을 수 있음' + (sp.ok ? '' : ' (위 입력 시각 줄)') : '눈금 오차 ±300 kWh 안'))];
     out.push(logCard('반별 하루 사용량 — 지난주·작년 같은 요일 대비', 'var(--c2)', t1, ...warn.map((s) => el('div', 'log-note warn', '⚠ ' + s)), ...gapNote, el('div', 'log-note','굵은 글자 = ±2% 넘음 (빨강 ↑ 늘어남 · 파랑 ↓ 줄어듦). 작년 = 364일 전 같은 요일' +(ly.none ? ' — 작년 값이 아직 판에 없음' : '') + (ly.bad.length ? '. 2025년 1 ~ 3월 LV-4는 계량 문제로 보여 작년 비교 안 믿음' : '') + '. 특고압·LV-4·LV-5 지침은 화면이 100 kWh 단위라 하루 ±100 kWh 흔들림')));
     if (LOG_TIMES.length > 1) {
-      const t2 = logTable(['반', ...logLabels(), '하루']); const segs = LOG_PAN.map((pn) => logSegs(a, p, pn));
+      const t2 = logTable(['반', ...logLabels(LOG_TIMES), '하루']); const segs = LOG_PAN.map((pn) => logSegs(a, p, pn, LOG_TIMES));
       LOG_PAN.forEach((pn, i) => { const tr = el('tr'); tr.append(el('td', 'it', pn[1])); segs[i].forEach((v) => tr.append(logTd(v))); tr.append(logTd(day[i])); t2.append(tr); });
       const s3 = el('tr', 'sum'); s3.append(el('td', 'it', 'LV 합계')); LOG_TIMES.forEach((t, j) => s3.append(logTd(logSumLv(segs.slice(1).map((x) => x[j]))))); s3.append(logTd(lvA)); t2.append(s3);
-      out.push(logCard('시간대별 사용량 kWh — 몇 시에 늘었나', 'var(--c1)', t2, el('div', 'log-note', '0 ~ 10시 = 전날 24시 → 10시. 시간대 칸은 ±100 kWh 오차 (특고압·LV-4·LV-5)')));
+      out.push(logCard('시간대별 사용량 kWh — 몇 시에 늘었나', 'var(--c1)', t2, el('div', 'log-note', '0 ~ ' + logH(LOG_TIMES[0]) + '시 = 전날 24시 → ' + logH(LOG_TIMES[0]) + '시. 시간대 칸은 ±100 kWh 오차 (특고압·LV-4·LV-5)')));
     }
     const passed = (t) => Date.now() > utc(d) + (Number(t) - 9) * 3600e3 + 3600e3;
-    const t3 = logTable(['반', '단위', '전날 24시', ...LOG_TIMES.map((t) => t + '시'), '교체·초기화']);
+    const t3 = logTable(['반', '단위', '전날 24시', ...LOG_TIMES.map((t) => logH(t) + '시'), '교체·초기화']);
     LOG_PAN.forEach((pn) => {
       const [id, name, , unit] = pn; const tr = el('tr'); tr.append(el('td', 'it', name), el('td', 'v', unit), logTd(logVal(p, id, '24')));
       let before = logNum(logVal(p, id, '24'));
@@ -1359,7 +1363,8 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       // 4 ~ 12줄 = 시간별 표
       const uv = { 8: {}, 9: {}, 10: {}, 11: {}, 12: {} };   // 줄 → 반 → 사용량 (LV 합계 계산 값용)
       box(1, 4, 1, 7, S.hdr, { s: lab(1, 4) || '시간별' });
-      LOG_TIMES.forEach((t, k) => box(1, 8 + k, 1, 8 + k, S.hdr, { s: lab(1, 8 + k) || t + ':00' }));
+      const LOG_TIMES = logTimes(d), orig = LOG_TIMES === LOG_SCHED[LOG_SCHED.length - 1][1];   // 그날 시각 (첫 시각표만 원래 양식 글자)
+      LOG_TIMES.forEach((t, k) => box(1, 8 + k, 1, 8 + k, S.hdr, { s: (orig && lab(1, 8 + k)) || logH(t) + ':00' }));
       box(1, 12, 1, 12, S.hdr, { s: '하루 계' });
       XLS_PAN.forEach(([id, c0, mul, unit]) => {
         const kva = lab(c0, 5);
