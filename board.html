@@ -1248,10 +1248,11 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const chg = (x, y, ok) => (ok || !num2(x, y) ? logChg(x, y) : logTd('하루치 아님', 'na'));
     const lyChg = (x, y, ids) => (ids.some((id) => ly.bad.includes(id)) ? logTd('안 믿음') : chg(x, y, sp.ok && spL.ok));   // 2025년 1 ~ 3월 LV-4 (계량 문제로 보임)
     const has = (v) => v.some((x) => typeof x === 'number');
-    const t1 = logTable(['반', sp.ok || !has(day) ? '하루 kWh' : 'kWh (하루치 아님)', '지난주 (' + md(wk) + ' ' + dow(wk) + ')', '증감', '작년 (' + md(lk) + ' ' + dow(lk) + ')', '증감']);
-    LOG_PAN.forEach((pn, i) => { const tr = el('tr'); tr.append(el('td', 'it', pn[1]), logTd(day[i]), logTd(last[i]), chg(day[i], last[i], sp.ok && spW.ok), logTd(lyv[i]), lyChg(day[i], lyv[i], [pn[0]])); t1.append(tr); });
+    // 칸 순서 = 하루 · 작년 · 지난주 (사용자 12/04 판 "지난주랑 작년 순서 바꿔봐")
+    const t1 = logTable(['반', sp.ok || !has(day) ? '하루 kWh' : 'kWh (하루치 아님)', '작년 (' + md(lk) + ' ' + dow(lk) + ')', '증감', '지난주 (' + md(wk) + ' ' + dow(wk) + ')', '증감']);
+    LOG_PAN.forEach((pn, i) => { const tr = el('tr'); tr.append(el('td', 'it', pn[1]), logTd(day[i]), logTd(lyv[i]), lyChg(day[i], lyv[i], [pn[0]]), logTd(last[i]), chg(day[i], last[i], sp.ok && spW.ok)); t1.append(tr); });
     const lvA = logSumLv(day.slice(1)), lvB = logSumLv(last.slice(1)), lvC = logSumLv(lyv.slice(1));
-    const s1 = el('tr', 'sum'); s1.append(el('td', 'it', 'LV 합계'), logTd(lvA), logTd(lvB), chg(lvA, lvB, sp.ok && spW.ok), logTd(lvC), lyChg(lvA, lvC, LOG_PAN.slice(1).map((pn) => pn[0]))); t1.append(s1);
+    const s1 = el('tr', 'sum'); s1.append(el('td', 'it', 'LV 합계'), logTd(lvA), logTd(lvC), lyChg(lvA, lvC, LOG_PAN.slice(1).map((pn) => pn[0])), logTd(lvB), chg(lvA, lvB, sp.ok && spW.ok)); t1.append(s1);
     const kd = kep[d], kw = kep[wk], kl = kep[lk];   // 한전 = 계량기 하루치 (0 ~ 24시) → % 그대로 믿음
     const warn = [];
     if (!sp.ok && has(day)) warn.push(md(d) + ' 값은 하루치 아님 — 24시 칸 입력 ' + logSpanTxt(sp) + ' (24시 ±1시간 밖) → 증감 % 안 냄' + (typeof kd === 'number' ? ' · 하루 비교는 한전 줄' : ' · 한전 일별 값 판에 없음'));
@@ -1262,9 +1263,9 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const gap = typeof day[0] === 'number' && typeof lvA === 'number' ? day[0] - lvA : null, gapOut = gap != null && Math.abs(gap) > 300;
     const gapTxt = gap == null ? '' : (gap >= 0 ? '+' : '−') + logFmt(Math.abs(gap));
     const s2 = el('tr'); s2.append(el('td', 'it', '특고압 − 저압 합'), logTd(gapTxt + (gapOut ? ' ⚠' : ''), gapOut ? 'gapx' : ''), el('td', 'v'), el('td', 'v'), el('td', 'v'), el('td', 'v')); t1.append(s2);
-    if (typeof kd === 'number') { const tr = el('tr'); tr.append(el('td', 'it', '한전 하루 (특고압 대조)'), logTd(kd), logTd(kw), logChg(kd, kw), logTd(kl), logChg(kd, kl)); t1.append(tr); }
-    const gapNote = gap == null ? [] : [el('div', 'log-note' + (gapOut ? ' warn' : ''), (gapOut ? '⚠ ' : '') + '특고압 − 저압 합 = 같은 날 특고압 − 저압 4반 합 (계량 점검, 지난주·작년 비교 아님) : ' + gapTxt + ' kWh (특고압의 ' + (day[0] ? (gap >= 0 ? '+' : '−') + Math.abs(gap / day[0] * 100).toFixed(1) : '-') + '%) — ' + (gapOut ? '눈금 오차 ±300 kWh 밖 → 특고압과 저압 지침을 다른 시각에 읽었을 수 있음' + (sp.ok ? '' : ' (위 입력 시각 줄)') : '눈금 오차 ±300 kWh 안'))];
-    out.push(logCard('반별 하루 사용량 — 지난주·작년 같은 요일 대비', 'var(--c2)', t1, ...warn.map((s) => el('div', 'log-note warn', '⚠ ' + s)), ...gapNote, el('div', 'log-note','굵은 글자 = ±2% 넘음 (빨강 ↑ 늘어남 · 파랑 ↓ 줄어듦). 작년 = 364일 전 같은 요일' +(ly.none ? ' — 작년 값이 아직 판에 없음' : '') + (ly.bad.length ? '. 2025년 1 ~ 3월 LV-4는 계량 문제로 보여 작년 비교 안 믿음' : '') + '. 특고압·LV-4·LV-5 지침은 화면이 100 kWh 단위라 하루 ±100 kWh 흔들림')));
+    if (typeof kd === 'number') { const tr = el('tr'); tr.append(el('td', 'it', '한전 하루 (특고압 대조)'), logTd(kd), logTd(kl), logChg(kd, kl), logTd(kw), logChg(kd, kw)); t1.append(tr); }
+    const gapNote = gap == null ? [] : [el('div', 'log-note' + (gapOut ? ' warn' : ''), (gapOut ? '⚠ ' : '') + '특고압 − 저압 합 = 같은 날 특고압 − 저압 4반 합 (계량 점검, 작년·지난주 비교 아님) : ' + gapTxt + ' kWh (특고압의 ' + (day[0] ? (gap >= 0 ? '+' : '−') + Math.abs(gap / day[0] * 100).toFixed(1) : '-') + '%) — ' + (gapOut ? '눈금 오차 ±300 kWh 밖 → 특고압과 저압 지침을 다른 시각에 읽었을 수 있음' + (sp.ok ? '' : ' (위 입력 시각 줄)') : '눈금 오차 ±300 kWh 안'))];
+    out.push(logCard('반별 하루 사용량 — 작년·지난주 같은 요일 대비', 'var(--c2)', t1, ...warn.map((s) => el('div', 'log-note warn', '⚠ ' + s)), ...gapNote, el('div', 'log-note','굵은 글자 = ±2% 넘음 (빨강 ↑ 늘어남 · 파랑 ↓ 줄어듦). 작년 = 364일 전 같은 요일' +(ly.none ? ' — 작년 값이 아직 판에 없음' : '') + (ly.bad.length ? '. 2025년 1 ~ 3월 LV-4는 계량 문제로 보여 작년 비교 안 믿음' : '') + '. 특고압·LV-4·LV-5 지침은 화면이 100 kWh 단위라 하루 ±100 kWh 흔들림')));
     if (LOG_TIMES.length > 1) {
       const t2 = logTable(['반', ...logLabels(LOG_TIMES), '하루']); const segs = LOG_PAN.map((pn) => logSegs(a, p, pn, LOG_TIMES));
       LOG_PAN.forEach((pn, i) => { const tr = el('tr'); tr.append(el('td', 'it', pn[1])); segs[i].forEach((v) => tr.append(logTd(v))); tr.append(logTd(day[i])); t2.append(tr); });
