@@ -888,7 +888,8 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     b.addEventListener('click', async (e) => {
       e.stopPropagation();
       const t = String(text).replace(/\*\*/g, '');
-      const html = '<div>' + t.split('\n').map((l) => l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')).join('<br>') + '</div>';
+      // 줄 앞 띄어쓰기는 &nbsp;로 — 메일 편집기에서 ' - 항목' · 이어지는 줄 들여쓰기가 안 사라지게 (사용자 12/9 판 "원래 직접 쓰면 이렇게 나오는데 이부분 똑같이 나오게 해줄수있나 아웃룩이랑")
+      const html = '<div>' + t.split('\n').map((l) => l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/^(​?)( +)/, (m, z, s) => z + '&nbsp;'.repeat(s.length))).join('<br>') + '</div>';
       let ok = false;
       try {
         await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([t], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]);
