@@ -512,7 +512,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   <div id="board" hidden>
     <div class="grid">
       <div class="col c-today">
-        <section class="sec sec-today kk" style="--k:#FF5A5A"><div class="sec-h"><h2 class="plate">오늘 업무</h2></div><div class="today-in" id="todayIn"><ul class="list tasks" id="todayList"></ul><div class="today-ongoing" id="todayOngoing"><h3 class="plate sub">진행 중 일정</h3><ol class="timeline" id="ongoing"></ol></div></div><div class="edge" id="edgeBox"><div class="edge-h" id="edgeH"><h3 class="plate sub">엣지 일일업무</h3><span class="edge-n" id="edgeNum"></span><span class="edge-sp"></span><button class="btn sm" id="edgeFill" type="button" hidden>다시 채우기</button></div><textarea class="edge-t" id="edgeText" rows="3" spellcheck="false" aria-label="엣지 일일업무 글" placeholder="체크한 업무가 여기에 모임 · 고쳐 쓰고 복사해서 엣지 일일업무 등록에 붙여 넣기"></textarea><div class="edge-k" id="edgeNote" hidden></div></div></section>
+        <section class="sec sec-today kk" style="--k:#FF5A5A"><div class="sec-h"><h2 class="plate">오늘 업무</h2></div><div class="today-in" id="todayIn"><ul class="list tasks" id="todayList"></ul><div class="today-ongoing" id="todayOngoing"><h3 class="plate sub">진행 중 일정</h3><ol class="timeline" id="ongoing"></ol></div></div><div class="edge" id="edgeBox"><div class="edge-h" id="edgeH"><h3 class="plate sub">엣지 일일업무</h3><span class="edge-n" id="edgeNum"></span><span class="edge-sp"></span><button class="btn sm" id="edgeFill" type="button" hidden>다시 채우기</button></div><textarea class="edge-t" id="edgeText" rows="3" spellcheck="false" aria-label="엣지 일일업무 글" placeholder="총괄이 16:30에 작성해 올림 · 고쳐 쓰고 복사해서 엣지 일일업무 등록에 붙여 넣기"></textarea><div class="edge-k" id="edgeNote" hidden></div></div></section>
       </div>
 
       <div class="col c-tasks">
@@ -713,39 +713,26 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     fillOrders(d.orders);
     renderProgress(); renderUpcoming(); renderEdge();
   }
-  // 엣지 일일업무 글 : 그날 판에서 체크한 업무(오늘 · 이번 주 · 해야 될 · 정기)와 협력사 이행을 한 줄씩, 메모가 있으면 ' : 메모'
-  // 사용자가 고친 글은 chk_<날짜>의 edge { text, base }에 저장 (base = 고칠 때의 자동 글, 그 뒤 체크가 바뀌면 알림)
-  function edgeAuto() {
-    const d = dayDoc; if (!d) return '';
-    const seen = new Set(), out = [];
-    const clean = (s) => String(s || '').replace(/\*\*/g, '').replace(/^[\s⏰]+/, '').trim();
-    const put = (x, pre) => {
-      const id = String(x.id || ''); if (!id || seen.has(id)) return;
-      seen.add(id);
-      let t = clean(x.text); if (x.group) t += ' (' + clean(x.group) + ')';
-      const m = clean(checks.notes[id]); if (m) t += ' : ' + m;
-      out.push(pre + t);
-    };
-    for (const k of ['alerts', 'today', 'week', 'waiting', 'regular']) arr(d[k]).forEach((x) => { if (checks.done[String(x.id || '')]) put(x, ''); });
-    arr(d.orders).forEach((x) => { if (checks.result[String(x.id || '')] === 'ok') put(x, '협력사 업무지시 이행 확인 - '); });
-    return out.map((t, i) => (i + 1) + '. ' + t).join('\n');
-  }
+  // 엣지 일일업무 글 : 총괄이 그날 16:30에 써서 올린 글 = days_<날짜>의 edge (board.py edge), 올린 시각 edgeAt (사용자 12/9 판 "저런식 말고 너가 직접 써서 그날 4시30분에 올려줘야할거같은데")
+  // 사용자가 고친 글은 chk_<날짜>의 edge { text, base }에 저장 (base = 고칠 때의 총괄 글, 그 뒤 총괄 글이 바뀌면 알림)
+  function edgeBase() { return dayDoc && typeof dayDoc.edge === 'string' ? dayDoc.edge.replace(/\s+$/, '') : ''; }
   function growEdge() { const x = $('edgeText'); x.style.height = 'auto'; x.style.height = Math.min(Math.max(x.scrollHeight + 2, 84), 360) + 'px'; }
   function renderEdge() {
     const ta = $('edgeText'); if (!ta || !dayDoc) return;
     if (!$('edgeCp')) { const b = copyBtn(() => $('edgeText').value); b.id = 'edgeCp'; $('edgeH').append(b); }
-    const auto = edgeAuto(), ed = checks.edge && typeof checks.edge.text === 'string' ? checks.edge : null;
-    const n = auto ? auto.split('\n').length : 0;
-    $('edgeNum').textContent = (viewDate ? md(viewDate) + ' (' + dow(viewDate) + ') · ' : '') + '체크한 업무 ' + n + '건' + (ed ? ' · 고친 글' : '');
+    const base = edgeBase(), ed = checks.edge && typeof checks.edge.text === 'string' ? checks.edge : null;
+    const at = /^\d{1,2}:\d{2}$/.test(String(dayDoc.edgeAt || '')) ? ' ' + dayDoc.edgeAt : '';
+    const head = base ? '총괄 작성' + at : (viewDate && viewDate < kstToday() ? '총괄 글 없음' : '16:30에 작성해 올림');
+    $('edgeNum').textContent = (viewDate ? md(viewDate) + ' (' + dow(viewDate) + ') · ' : '') + head + (ed ? ' · 고친 글' : '');
     $('edgeFill').hidden = !ed;
-    $('edgeNote').hidden = !(ed && ed.base !== auto);
-    $('edgeNote').textContent = '고친 뒤 체크가 바뀜 · \'다시 채우기\'를 누르면 체크한 업무로 새로 만듦';
-    if (document.activeElement !== ta) { ta.value = ed ? ed.text : auto; growEdge(); }
+    $('edgeNote').hidden = !(ed && ed.base !== base);
+    $('edgeNote').textContent = (ed && !ed.base ? '고친 뒤 총괄 글이 올라옴' : '고친 뒤 총괄 글이 바뀜') + ' · \'다시 채우기\'를 누르면 지금 총괄 글로 바꿈';
+    if (document.activeElement !== ta) { ta.value = ed ? ed.text : base; growEdge(); }
   }
   function saveEdge() {
-    const v = $('edgeText').value.replace(/\s+$/, ''), auto = edgeAuto();
-    if (v === auto || !v.trim()) { if (!checks.edge) return; delete checks.edge; }
-    else { if (checks.edge && checks.edge.text === v && checks.edge.base === auto) return; checks.edge = { text: v, base: auto }; }
+    const v = $('edgeText').value.replace(/\s+$/, ''), base = edgeBase();
+    if (v === base || !v.trim()) { if (!checks.edge) return; delete checks.edge; }
+    else { if (checks.edge && checks.edge.text === v) return; checks.edge = { text: v, base }; }
     pushChecks(); renderEdge();
   }
   function fillList(id, items) {
