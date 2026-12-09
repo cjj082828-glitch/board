@@ -1992,6 +1992,12 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     $('chatImg').addEventListener('change', () => { const f = $('chatImg').files[0]; $('chatImg').value = ''; attach(f); });
     $('chatText').addEventListener('paste', (e) => {   // 캡처 붙여넣기는 사진, 복사한 파일은 파일로
       const cd = e.clipboardData; if (!cd) return;
+      // 12/09 아웃룩 · 워드 글이나 번호 목록 글 : 글자는 지금처럼 칸에 들어가고, 서식(HTML)은 파일로 같이 붙임 → 감시가 받은 파일/에 내려받아 메일 초안 복사 꼴을 그대로 맞춤 (사용자 12/9 판 "그냥 아웃룩에서 작성하는거랑 아예 같게는 안되나?")
+      const hx = cd.getData('text/html') || '';
+      if (hx && !/data-mb-copy/.test(hx) && /<(ol|ul|li)[\s>]|elementToProof|data-olk|MsoNormal|MsoList|Microsoft Word|urn:schemas-microsoft-com:office:word/i.test(hx)) {
+        attach(new File([(/charset/i.test(hx) ? '' : '<meta charset="utf-8">') + hx], '붙인 서식.html', { type: 'text/html' }));
+        toast('서식도 파일로 붙였어 · 필요 없으면 ×');
+      }
       // 11/13 사용자 "글자 붙여넣기도 사진으로 들어가는 건 문제" : 파워포인트·한쇼·엑셀에서 글을 복사하면 그림도 같이 실려 옴 → 글자가 있으면 글자로
       if ((cd.getData('text/plain') || '').trim()) return;
       const fl = Array.from(cd.files || []); const f = fl.find((x) => x.type.startsWith('image/')) || fl[0];
