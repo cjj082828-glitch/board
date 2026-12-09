@@ -1302,7 +1302,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   }
   // 하루치인지 (사용자 11/26 판 "23일 월 수변전일지에는 마이너스인데 왜 보고서엔 하루 12퍼 증가지?", "이런 오류 있으면 안되는데 보고서도 그럼 사실과 다르잖아") : 시설팀이 '24시' 칸을 24시에 안 넣는 날이 있음
   // 판은 칸별 입력 시각을 못 읽음 (일지 웹 문서 = 값 r · 교체 x · 마지막 저장 u 뿐) → 그날 문서 u 를 그날 24시 칸 입력 시각으로 봄 — 우리 PC 백업 판 대조 11/20 ~ 11/25 : 24시 칸 입력과 u 차이 3분 안
-  // 전날·그날 24시 칸 입력이 24시(다음 날 0시)에서 1시간 넘게 벗어나면 하루치 아님 → 증감 % 안 냄 · 24시 칸 뒤에 앞 칸을 고치면 u 가 늦어져 하루치여도 '아님'이 될 수 있음 (틀린 %보다 안전한 쪽)
+  // 전날·그날 24시 칸 입력이 24시(다음 날 0시)에서 1시간 넘게 벗어나면 24시간치 아님 → 증감 %는 내고 ⚠ 붙임 (사용자 12/10 판 "값은 뜨게하되 ⚠뜨게하면되는거아냐?") · 24시 칸 뒤에 앞 칸을 고치면 u 가 늦어져 24시간치여도 ⚠ 가 붙을 수 있음
   function logSpan(d, a, p) {   // {ok, from, to} — from = 전날 24시 칸 입력(전날 문서 u), to = 그날 24시 칸 입력(그날 문서 u), ms
     const t = (o) => { const x = o && o.u ? Date.parse(o.u) : NaN; return Number.isNaN(x) ? null : x; };
     const from = t(p), to = t(a), off = (x, day) => x != null && Math.abs(x - (utc(day) + 15 * 3600e3)) > 3600e3;   // utc(day) + 15시간 = 그날 24시 (한국)
@@ -1319,19 +1319,19 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const day = LOG_PAN.map((pn) => logUse(a, p, pn)), last = LOG_PAN.map((pn) => logUse(w, wp, pn)), lyv = ly.v;
     const sp = logSpan(d, a, p), spW = logSpan(wk, w, wp), spL = ly.span || { ok: true };   // 작년이 엑셀 값(일지 웹 전)이면 입력 시각을 몰라 그대로 씀
     const num2 = (x, y) => typeof x === 'number' && typeof y === 'number';
-    const chg = (x, y, ok) => (ok || !num2(x, y) ? logChg(x, y) : logTd('하루치 아님', 'na'));
+    const chg = (x, y, ok) => { const td = logChg(x, y); if (!ok && num2(x, y) && td.textContent) { td.textContent = td.textContent.trimEnd() + ' ⚠'; td.title = '24시간치 아님 — 아래 ⚠ 줄'; } return td; };
     const lyChg = (x, y, ids) => (ids.some((id) => ly.bad.includes(id)) ? logTd('안 믿음') : chg(x, y, sp.ok && spL.ok));   // 2025년 1 ~ 3월 LV-4 (계량 문제로 보임)
     const has = (v) => v.some((x) => typeof x === 'number');
     // 칸 순서 = 하루 · 작년 · 지난주 (사용자 12/04 판 "지난주랑 작년 순서 바꿔봐")
-    const t1 = logTable(['반', sp.ok || !has(day) ? '하루 kWh' : 'kWh (하루치 아님)', '작년 (' + md(lk) + ' ' + dow(lk) + ')', '증감', '지난주 (' + md(wk) + ' ' + dow(wk) + ')', '증감']);
+    const t1 = logTable(['반', sp.ok || !has(day) ? '하루 kWh' : '하루 kWh ⚠', '작년 (' + md(lk) + ' ' + dow(lk) + ')', '증감', '지난주 (' + md(wk) + ' ' + dow(wk) + ')', '증감']);
     LOG_PAN.forEach((pn, i) => { const tr = el('tr'); tr.append(el('td', 'it', pn[1]), logTd(day[i]), logTd(lyv[i]), lyChg(day[i], lyv[i], [pn[0]]), logTd(last[i]), chg(day[i], last[i], sp.ok && spW.ok)); t1.append(tr); });
     const lvA = logSumLv(day.slice(1)), lvB = logSumLv(last.slice(1)), lvC = logSumLv(lyv.slice(1));
     const s1 = el('tr', 'sum'); s1.append(el('td', 'it', 'LV 합계'), logTd(lvA), logTd(lvC), lyChg(lvA, lvC, LOG_PAN.slice(1).map((pn) => pn[0])), logTd(lvB), chg(lvA, lvB, sp.ok && spW.ok)); t1.append(s1);
     const kd = kep[d], kw = kep[wk], kl = kep[lk];   // 한전 = 계량기 하루치 (0 ~ 24시) → % 그대로 믿음
     const warn = [];
-    if (!sp.ok && has(day)) warn.push(md(d) + ' 값은 하루치 아님 — 24시 칸 입력 ' + logSpanTxt(sp) + ' (24시 ±1시간 밖) → 증감 % 안 냄' + (typeof kd === 'number' ? ' · 하루 비교는 한전 줄' : ' · 한전 일별 값 판에 없음'));
-    if (!spW.ok && has(last)) warn.push('지난주 ' + md(wk) + ' 값도 하루치 아님 — 24시 칸 입력 ' + logSpanTxt(spW) + ' → 지난주 증감 % 안 냄');
-    if (!spL.ok && has(lyv)) warn.push('작년 ' + md(lk) + ' 값도 하루치 아님 — 24시 칸 입력 ' + logSpanTxt(spL) + ' → 작년 증감 % 안 냄');
+    if (!sp.ok && has(day)) warn.push(md(d) + ' 값 24시간치 아님 (24시 칸 입력 ' + logSpanTxt(sp) + ', 24시 ±1시간 밖)' + (typeof kd === 'number' ? ' · 하루 비교는 한전 줄' : ' · 한전 일별 값 판에 없음'));
+    if (!spW.ok && has(last)) warn.push('지난주 ' + md(wk) + ' 값도 24시간치 아님 (24시 칸 입력 ' + logSpanTxt(spW) + ')');
+    if (!spL.ok && has(lyv)) warn.push('작년 ' + md(lk) + ' 값도 24시간치 아님 (24시 칸 입력 ' + logSpanTxt(spL) + ')');
     // 같은 날 특고압 − 저압 4반 합 = 계량 점검 (사용자 11/26 판 "23일 도 특고압 합계가 작년과 비교한거야? 왜 -615야" — 예전엔 %가 지난주 증감 칸 밑에 있어 비교로 읽힘) → 값은 하루 kWh 칸에만, 뜻·%·범위는 표 아래 한 줄 (폰에서 첫 칸이 넓어지지 않게 줄 이름은 짧게)
     // 범위 = ±300 kWh : 특고압·LV-4·LV-5 지침 눈금 100 kWh × 3 (일지 2025-04 ~ 2026-11-19 593일 중 81일 넘음, 그중 50일은 앞뒤 날과 서로 지워짐 = 두 지침을 다른 시각에 읽음) · 월 합으론 ±0.5% (월간 전력 점검 9-9)
     const gap = typeof day[0] === 'number' && typeof lvA === 'number' ? day[0] - lvA : null, gapOut = gap != null && Math.abs(gap) > 300;
