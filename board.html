@@ -889,7 +889,14 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       e.stopPropagation();
       const t = String(text).replace(/\*\*/g, '');
       // 줄 앞 띄어쓰기는 &nbsp;로 — 메일 편집기에서 ' - 항목' · 이어지는 줄 들여쓰기가 안 사라지게 (사용자 12/9 판 "원래 직접 쓰면 이렇게 나오는데 이부분 똑같이 나오게 해줄수있나 아웃룩이랑")
-      const html = '<div>' + t.split('\n').map((l) => l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/^(​?)( +)/, (m, z, s) => z + '&nbsp;'.repeat(s.length))).join('<br>') + '</div>';
+      const esc = (l) => l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/^(​?)( +)/, (m, z, s) => z + '&nbsp;'.repeat(s.length));
+      const lines = t.split('\n');
+      const isMail = lines.some((l) => /^\s*안녕하/.test(l) || /(드립니다|감사합니다)[.! ]*$/.test(l.trim()));
+      // 메일 초안은 아웃룩에서 직접 쓴 꼴로 — 한 줄 = 한 문단, '1. 제목'부터 빈 줄 전까지 18pt 들여씀 (아웃룩 번호 목록 자리, 사용자 12/9 판 "안되느ㅜㄴ데")
+      let sec = false;
+      const html = isMail
+        ? lines.map((l) => { if (/^​?\d+\.\s/.test(l)) sec = true; else if (!l.replace(/[​\s]/g, '')) sec = false; return '<div' + (sec ? ' style="margin-left:18pt"' : '') + '>' + (esc(l) || '<br>') + '</div>'; }).join('')
+        : '<div>' + lines.map(esc).join('<br>') + '</div>';
       let ok = false;
       try {
         await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([t], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]);
