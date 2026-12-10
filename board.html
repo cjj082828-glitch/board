@@ -76,6 +76,51 @@ body[data-tab="file"] #state,body[data-tab="file"] #board .grid,body[data-tab="f
 body:not([data-tab="file"]) #filePage{display:none!important}
 body[data-tab="log"] #state,body[data-tab="log"] #board .grid,body[data-tab="log"] .progress,body[data-tab="log"] #foot{display:none!important}
 body:not([data-tab="log"]) #logPage{display:none!important}
+body[data-tab="see"] #state,body[data-tab="see"] #board .grid,body[data-tab="see"] .progress,body[data-tab="see"] #foot{display:none!important}
+body:not([data-tab="see"]) #seePage{display:none!important}
+/* 12/11 보기 탭 (사용자 음성 "대화창 그림이 너무 작더라 · 실시간으로 너랑 소통하면서 자료 볼 수 있는 탭") : 루나가 올린 도면 · 사진을 크게, 두 손가락 확대 · 밀기, 그날 올린 것 작은 그림, 최근 글 몇 줄 + 아래 입력줄 */
+.tab-n.new{background:#FF5A5A;color:#1C0A0A}
+.tab[aria-selected="true"] .tab-n.new{background:#1C0A0A;color:#FF8A8A}
+.see-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.see-bar select{height:34px;max-width:100%;padding:0 8px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px}
+.see-n{font-size:13.5px;color:var(--muted)}
+.see-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+@media (min-width:900px){.see-cols{grid-template-columns:minmax(0,1fr) 300px}}
+.see-main{min-width:0}
+.see-stage{position:relative;height:var(--see-h,62vh);min-height:260px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#15181C;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;overscroll-behavior:contain}
+.see-stage.drag{cursor:grabbing}
+.see-stage>img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;background:#fff;pointer-events:none;-webkit-user-drag:none}
+.see-stage.full{position:fixed;inset:0;height:auto;min-height:0;z-index:40;border:0;border-radius:0;background:#0E1013}
+html.see-lock,html.see-lock body{overflow:hidden}
+.see-ctl{position:absolute;top:8px;display:flex;gap:6px;z-index:2}
+.see-ctl.l{left:8px}.see-ctl.r{right:8px}
+.see-ctl.b{left:50%;top:auto;bottom:8px;transform:translateX(-50%);align-items:center}
+.see-stage.full .see-ctl{top:calc(8px + env(safe-area-inset-top,0px))}
+.see-stage.full .see-ctl.b{top:auto;bottom:calc(46px + env(safe-area-inset-bottom,0px))}
+.see-ctl .btn{height:38px;min-width:38px;padding:0 11px;background:color-mix(in srgb,var(--surface) 86%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.see-pos{min-width:46px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--surface) 86%,transparent);font-size:14px;font-weight:700;line-height:30px;text-align:center;font-variant-numeric:tabular-nums}
+.see-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:15px;pointer-events:none}
+.see-fcap{display:none}
+.see-stage.full .see-fcap{display:block;position:absolute;left:0;right:0;bottom:0;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,#0E1013 82%,transparent);color:var(--ink);font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.see-cap{padding:9px 2px 0}
+.see-t{font-size:17px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.see-d{margin-top:3px;font-size:15px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.see-m{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:13px;color:var(--muted)}
+.see-m .btn{height:28px;padding:0 10px;font-size:13px}
+.see-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.see-box{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.see-thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px;scrollbar-width:thin}
+@media (min-width:900px){.see-thumbs{flex-wrap:wrap;max-height:44vh;overflow-y:auto}}
+.see-th{flex:none;width:96px;padding:0;border:2px solid transparent;border-radius:9px;background:var(--sunken);color:var(--ink-2);font:inherit;text-align:left;cursor:pointer;overflow:hidden}
+.see-th img{display:block;width:100%;height:96px;object-fit:cover;background:#fff}
+.see-th span{display:block;padding:3px 6px;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.see-th[aria-current="true"]{border-color:var(--accent)}
+.see-th[aria-current="true"] span{color:var(--ink);font-weight:700}
+.see-chat{display:flex;flex-direction:column;gap:6px;max-height:250px;overflow-y:auto;padding:10px;background:var(--sunken);cursor:pointer}
+.see-chat .msg{max-width:94%;padding:6px 10px;font-size:14.5px}
+.see-chat .msg .tx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.see-chat .msg .at{margin-top:1px}
+body[data-tab="see"] .dock .msgs{min-height:80px;max-height:min(30vh,240px)}   /* 보기 탭에선 대화 기록을 낮게 펼쳐 그림이 덜 가리게 */
 .log-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 #logDate{height:34px;width:124px;padding:0 24px 0 9px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;caret-color:transparent;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23AEB5BF' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center}
 .cal{position:fixed;z-index:30;width:280px;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
@@ -111,6 +156,7 @@ body:not([data-tab="log"]) #logPage{display:none!important}
 @media (max-width:520px){.tabs>.seg{gap:2px;padding:3px}.seg .tab{padding:0 6px;font-size:13.5px;gap:4px}.seg .tab-n{padding:1px 5px}}   /* 11/20 탭 5개(전력관리 더함) — 숫자 붙어도 폰 한 줄 */
 @media (max-width:380px){.seg .tab{padding:0 4px;font-size:13px;gap:3px}.seg .tab-n{padding:1px 4px;font-size:11.5px}}   /* 360px 폰 */
 @media (max-width:600px){.seg .tab{padding:0 8px;gap:4px}} @media (max-width:520px){.seg .tab{padding:0 3px;gap:3px}.seg .tab-n{padding:1px 4px}} @media (max-width:380px){.seg .tab{padding:0 2px;gap:2px}.seg .tab-n{padding:1px 3px}}   /* 12/3 글자 1px 키운 뒤 (사용자 판 "텍스트 1만 올려봐봐") 탭 한 줄 — 360 · 390 · 530px에서 잼 */
+@media (max-width:520px){.tabs{flex-wrap:nowrap}.tabs:has(#repSel:not([hidden])){flex-wrap:wrap}.tabs>.seg{flex-wrap:wrap;min-width:0}.tabs>.out{flex-shrink:0;white-space:nowrap}}   /* 12/11 보기 탭 더해 폰에서 탭 줄이 화면 밖으로 넘침 (자료 수 붙으면 390px에서 425px) → 넘치면 탭 칸 안에서 두 줄, 로그아웃은 그 오른쪽 */
 .rep-card:disabled{cursor:progress;opacity:.7}
 /* 자료실 : 보고서 카드와 달리 한 줄 목록, 여러 개 보낸 건 묶음 + '모두 받기' (사용자 10/30) */
 .file-list{display:flex;flex-direction:column;gap:8px;max-width:960px}
@@ -468,7 +514,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   </header>
 
   <nav class="tabs" id="tabs" hidden>
-    <div class="seg" role="tablist" aria-label="페이지"><button class="tab" role="tab" id="tabDay" type="button" aria-selected="true">오늘 업무</button><button class="tab" role="tab" id="tabFile" type="button" aria-selected="false">자료실<span class="tab-n" id="fileCount" hidden></span></button><button class="tab" role="tab" id="tabRep" type="button" aria-selected="false">보고서<span class="tab-n" id="repCount" hidden></span></button><button class="tab" role="tab" id="tabPow" type="button" aria-selected="false">정기보고서<span class="tab-n" id="powCount" hidden></span></button><button class="tab" role="tab" id="tabLog" type="button" aria-selected="false">수변전일지</button></div>
+    <div class="seg" role="tablist" aria-label="페이지"><button class="tab" role="tab" id="tabDay" type="button" aria-selected="true">오늘 업무</button><button class="tab" role="tab" id="tabFile" type="button" aria-selected="false">자료실<span class="tab-n" id="fileCount" hidden></span></button><button class="tab" role="tab" id="tabRep" type="button" aria-selected="false">보고서<span class="tab-n" id="repCount" hidden></span></button><button class="tab" role="tab" id="tabPow" type="button" aria-selected="false">정기보고서<span class="tab-n" id="powCount" hidden></span></button><button class="tab" role="tab" id="tabLog" type="button" aria-selected="false">수변전일지</button><button class="tab" role="tab" id="tabSee" type="button" aria-selected="false">보기<span class="tab-n new" id="seeNew" hidden>새</span></button></div>
     <button class="btn sm" id="repSel" type="button" hidden>선택 삭제</button><button class="btn sm del" id="repSelDel" type="button" hidden disabled>골라 줘</button>
     <button class="out" id="logout" type="button">로그아웃</button>
   </nav>
@@ -507,6 +553,28 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   <section class="reports" id="logPage">
     <div class="log-bar"><button class="btn" id="logPrev" type="button" aria-label="전날">‹</button><input type="text" id="logDate" readonly inputmode="none" autocomplete="off" aria-label="날짜" aria-haspopup="dialog" title="날짜 고르기"><span class="log-dow" id="logDow"></span><button class="btn" id="logNext" type="button" aria-label="다음 날">›</button><button class="btn" id="logToday" type="button">오늘</button><span class="log-ro" id="logRo">읽기만</span><span class="log-sp"></span><button class="btn" id="logXm" type="button">엑셀 받기 (이달)</button><button class="btn" id="logXy" type="button">엑셀 받기 (올해)</button></div>
     <div id="logBody"></div>
+  </section>
+
+  <section class="reports" id="seePage">
+    <div class="see-bar"><select id="seeDay" aria-label="올린 날"></select><span class="see-n" id="seeN"></span></div>
+    <p class="rep-empty" id="seeEmpty" hidden>아직 올린 그림이 없어 · 대화하다 도면 · 사진을 여기 크게 올려 줄게</p>
+    <div class="see-cols" id="seeCols">
+      <div class="see-main">
+        <div class="see-stage" id="seeStage">
+          <img id="seeImg" alt="" draggable="false">
+          <div class="see-msg" id="seeMsg"></div>
+          <div class="see-ctl l"><button class="btn" id="seeFull" type="button" title="화면 가득 (Esc · 뒤로 = 닫기)">크게</button></div>
+          <div class="see-ctl r"><button class="btn" id="seeOut" type="button" aria-label="작게">−</button><button class="btn" id="seeIn" type="button" aria-label="크게">+</button><button class="btn" id="seeFit" type="button" title="한 화면에 맞춤 (두 번 톡 = 확대 · 맞춤)">맞춤</button></div>
+          <div class="see-ctl b" id="seeNav"><button class="btn" id="seePrev" type="button" aria-label="이전 그림">‹</button><span class="see-pos" id="seePos"></span><button class="btn" id="seeNext" type="button" aria-label="다음 그림">›</button></div>
+          <div class="see-fcap" id="seeFcap"></div>
+        </div>
+        <div class="see-cap"><div class="see-t" id="seeTitle"></div><div class="see-d" id="seeText"></div><div class="see-m" id="seeMeta"></div></div>
+      </div>
+      <aside class="see-side">
+        <div class="see-box"><div class="fb-h"><span class="fb-t">그날 올린 것</span><span class="fb-m" id="seeCnt"></span></div><div class="see-thumbs" id="seeThumbs"></div></div>
+        <div class="see-box"><div class="fb-h"><span class="fb-t">최근 글</span><span class="fb-m">아래 칸에 쓰면 이어서 대화</span></div><div class="see-chat" id="seeChat" title="눌러서 대화 기록 펼치기"></div></div>
+      </aside>
+    </div>
   </section>
 
   <div id="board" hidden>
@@ -983,9 +1051,15 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (cls !== 'sys') {
       const at = el('span', 'at', stamp(m.at).split(' ')[1] || '');
       if (cls === 'claude' && m.text) at.append(copyBtn(m.text));
+      if (m.see && m.see.id) at.append(seeBtn(m.see));   // 12/11 board.py show 알림 줄 → 보기 탭 그 그림으로
       d.append(at);
     }
     return d;
+  }
+  function seeBtn(s) {
+    const b = el('button', 'cp', '보기 탭에서 열기'); b.type = 'button';
+    b.addEventListener('click', (e) => { e.stopPropagation(); closeDock(); $('chatText').blur(); openSee(s.date, s.id); });
+    return b;
   }
   function renderChat() {
     const box = $('msgs');
@@ -1015,6 +1089,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (atBottom || waiting) box.scrollTop = box.scrollHeight;
     if (dockOpen()) seenReplies = replyCount();
     paintNew();
+    if (document.body.dataset.tab === 'see') renderSeeChat();
   }
   // 사진 : 긴 변 1600px JPEG로 줄여 암호화 → img_<id> 문서 하나(문서 한도 1MB) → 대화 글에 img 로 붙임. PC 감시 프로그램이 풀어서 파일로 저장 (사용자 10/29)
   async function encBytes(u8) {
@@ -1178,13 +1253,221 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const was = document.body.dataset.tab;
     document.body.dataset.tab = tab;
     if (was && was !== tab) toTop();   // 내려간 채로 바꾸면 새 페이지 처음부터 보이게 (10/29)
-    $('tabDay').setAttribute('aria-selected', String(tab === 'day')); $('tabRep').setAttribute('aria-selected', String(tab === 'rep')); $('tabFile').setAttribute('aria-selected', String(tab === 'file')); $('tabPow').setAttribute('aria-selected', String(tab === 'pow')); $('tabLog').setAttribute('aria-selected', String(tab === 'log'));
+    $('tabDay').setAttribute('aria-selected', String(tab === 'day')); $('tabRep').setAttribute('aria-selected', String(tab === 'rep')); $('tabFile').setAttribute('aria-selected', String(tab === 'file')); $('tabPow').setAttribute('aria-selected', String(tab === 'pow')); $('tabLog').setAttribute('aria-selected', String(tab === 'log')); $('tabSee').setAttribute('aria-selected', String(tab === 'see'));
     try { localStorage.setItem('mb_tab', tab); } catch (e) {}
     if ((was === 'rep' && tab === 'pow') || (was === 'pow' && tab === 'rep')) { sel.clear(); selMode = false; if (repOpen) { repOpen = null; repDoc = null; if (subs.rep) { subs.rep(); subs.rep = null; } } }   // 보고서 ↔ 전력관리 : 같은 화면을 쓰니 열어 둔 보고서·선택은 닫음
     if (tab === 'rep' || tab === 'pow') renderReports();
     if (tab === 'file') renderFiles();
     if (tab === 'log') renderLog();
+    if (was === 'see' && tab !== 'see') seeFullOff();
+    if (tab === 'see') { if (was !== 'see') seeEnter(); renderSee(); }
   }
+
+  // 페이지 6 : 보기 (12/11 사용자 음성 "대화창 그림이 너무 작더라 · 실시간으로 너랑 소통하면서 자료 볼 수 있는 탭") — PC board.py show 날짜 "제목" "설명" 그림…
+  //  see_<날짜> {date, list:[{id, at, title, text, imgs:[{id,name,size,type,n,w,h,th}]}]} (올린 순서, 그림 = fil_ 조각 원본 화질, th = 작은 그림) + see_index {dates}
+  //  오늘 것은 늘 구독 → 보기 탭에 있으면 새 그림으로 바로 넘어가고, 다른 탭이면 탭에 '새' (본 시각 = localStorage mb_see_seen)
+  let seeDates, seeDay = '', seeDoc, seeTodayDoc, seeTodayDate = '', seeSel = null, seeSeen = '';   // undefined = 아직 못 받음, null = 없음
+  try { seeSeen = localStorage.getItem('mb_see_seen') || ''; } catch (e) {}
+  const seeList = (d) => arr(d && d.list).filter((e) => e && arr(e.imgs).length);
+  const seeFlat = () => { const out = []; for (const e of seeList(seeDoc)) arr(e.imgs).forEach((f, i) => out.push({ e, f, i })); return out; };
+  const seeHm = (at) => { const s = stamp(at); return s ? s.split(' ')[1] : ''; };
+  const seeStem = (n) => String(n || '').replace(/\.[^.]+$/, '').replace(/_/g, ' ');
+  function seeSubToday() {   // 날이 바뀌면 다시 붙음
+    const d = kstToday(); if (seeTodayDate === d) return;
+    if (subs.seeToday) subs.seeToday();
+    seeTodayDate = d; seeTodayDoc = undefined; let first = true;
+    subs.seeToday = sub('see_' + d, (v) => {
+      if (d !== seeTodayDate) return;
+      const before = new Set(seeList(seeTodayDoc).map((e) => e.id)), fresh = seeList(v).filter((e) => !before.has(e.id));
+      seeTodayDoc = v || null;
+      if (!first && fresh.length && document.body.dataset.tab === 'see') {   // 보기 탭에 있으면 새 그림으로 바로 (다른 날 보던 중이어도)
+        if (subs.seeDay) { subs.seeDay(); subs.seeDay = null; }
+        seeDay = d; seeSel = { e: fresh[fresh.length - 1].id, i: 0 };
+      }
+      first = false;
+      if (seeDay === d) seeDoc = seeTodayDoc;
+      seeBadge(); if (document.body.dataset.tab === 'see') renderSee();
+    });
+  }
+  function seePick(d) {   // 다른 날 보기
+    if (subs.seeDay) { subs.seeDay(); subs.seeDay = null; }
+    seeDay = d; seeSel = null;
+    if (d === seeTodayDate) { seeDoc = seeTodayDoc; renderSee(); return; }
+    seeDoc = undefined; renderSee();
+    subs.seeDay = sub('see_' + d, (v) => { if (d !== seeDay) return; seeDoc = v || null; renderSee(); });
+  }
+  function seeDefault() {   // 처음 고를 날 : 오늘 올린 게 있으면 오늘, 없으면 가장 최근에 올린 날 (둘 다 받은 뒤)
+    if (seeDay || seeDates === undefined || seeTodayDoc === undefined) return;
+    if (seeList(seeTodayDoc).length || !seeDates.length) { seeDay = seeTodayDate; seeDoc = seeTodayDoc; } else seePick(seeDates[0]);
+  }
+  function seeBadge() {
+    const l = seeList(seeTodayDoc);
+    if (document.body.dataset.tab === 'see' && seeDay === seeTodayDate && l.length) {   // 보고 있으면 본 것으로
+      const last = l.reduce((m, e) => (String(e.at) > m ? String(e.at) : m), seeSeen);
+      if (last !== seeSeen) { seeSeen = last; try { localStorage.setItem('mb_see_seen', last); } catch (e) {} }
+    }
+    const n = l.filter((e) => String(e.at) > seeSeen).length;
+    $('seeNew').hidden = !n; $('seeNew').textContent = n > 1 ? '새 ' + n : '새';
+  }
+  function openSee(date, id) {   // 대화 알림 줄 '보기 탭에서 열기'
+    if (!isDate(date)) return;
+    if (seeDay !== date) seePick(date);
+    seeSel = { e: id, i: 0 };
+    setTab('see');
+    if (seeDoc && !seeList(seeDoc).some((e) => e.id === id)) toast('내린 그림이야');
+  }
+  let seeJump = 0;
+  function seeEnter() { seeJump = 1; seeTop(); }   // 탭에 들어올 때 + 첫 그림이 뜰 때 한 번 더 (새로고침 뒤엔 머리가 늦게 차서)
+  function seeTop() {   // 무대 높이 · 머리 아래로
+    seeSize();
+    const y = document.querySelector('.top').getBoundingClientRect().bottom + window.scrollY;
+    requestAnimationFrame(() => { if (window.scrollY < y) window.scrollTo(0, y); seeView.refit(); });   // 머리(날짜 · 제목)는 위로 넘겨 그림 칸을 넓게
+  }
+  function seeSize() {   // 무대 높이 = 화면 − 탭 막대 − 날짜 줄 − 아래 입력줄 (폰에서 그림이 한 화면에)
+    const tabs = $('tabs').getBoundingClientRect().height || 50, dock = $('board').hidden ? 0 : ($('chatForm').getBoundingClientRect().height + 22 || 64);
+    $('seeStage').style.setProperty('--see-h', Math.max(260, Math.round(innerHeight - tabs - dock - 56)) + 'px');
+  }
+  function renderSee() {
+    if (document.body.dataset.tab !== 'see') return;
+    seeSubToday(); seeDefault();
+    const sel = $('seeDay'), days = (seeDates || []).slice();   // 올린 날 (최근 것 먼저)
+    if (seeDay && !days.includes(seeDay)) days.push(seeDay);
+    days.sort().reverse();
+    sel.replaceChildren(); for (const d of days) { const o = el('option', null, md(d) + ' (' + dow(d) + ')' + (d === kstToday() ? ' · 오늘' : '')); o.value = d; sel.append(o); }
+    sel.value = seeDay; sel.hidden = !days.length || (days.length < 2 && seeDay === seeTodayDate);
+    const items = seeFlat(), ents = seeList(seeDoc), wait = !seeDay || seeDoc === undefined;
+    $('seeN').textContent = ents.length ? '그림 ' + items.length + '장' + (ents.length > 1 ? ' · ' + ents.length + '건' : '') : '';
+    $('seeEmpty').hidden = !!items.length; $('seeCols').hidden = !items.length;
+    $('seeEmpty').textContent = wait ? '불러오는 중…' : (seeDates || []).length ? '이날 올린 그림이 없어' : '아직 올린 그림이 없어 · 대화하다 도면 · 사진을 여기 크게 올려 줄게';
+    seeBadge(); renderSeeChat();
+    if (!items.length) { seeView.clear(); return; }
+    let k = seeSel ? items.findIndex((x) => x.e.id === seeSel.e && x.i === seeSel.i) : -1;
+    if (k < 0 && seeSel) k = items.findIndex((x) => x.e.id === seeSel.e);
+    if (k < 0) k = items.findIndex((x) => x.e === ents[ents.length - 1]);   // 처음엔 가장 최근 묶음 첫 그림
+    const cur = items[k]; seeSel = { e: cur.e.id, i: cur.i };
+    $('seeCnt').textContent = items.length + '장';
+    const tb = $('seeThumbs'); tb.replaceChildren();
+    items.forEach((x, j) => {
+      const b = el('button', 'see-th'); b.type = 'button'; b.title = (x.e.title || '') + ' · ' + (x.f.name || '');
+      if (j === k) b.setAttribute('aria-current', 'true');
+      const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+      const src = x.f.th || x.f; pageUrl(src).then((u) => { if (u) im.src = u; });
+      b.append(im, el('span', null, seeStem(x.f.name) || x.e.title || '그림'));
+      b.addEventListener('click', () => { seeSel = { e: x.e.id, i: x.i }; renderSee(); });
+      tb.append(b);
+    });
+    const on = tb.children[k]; if (on) requestAnimationFrame(() => { const r = on.getBoundingClientRect(), p = tb.getBoundingClientRect(); if (r.left < p.left || r.right > p.right) tb.scrollLeft += r.left - p.left - (p.width - r.width) / 2; });
+    $('seeTitle').textContent = cur.e.title || '';
+    $('seeText').textContent = cur.e.text || ''; $('seeText').hidden = !cur.e.text;
+    const meta = $('seeMeta'); meta.replaceChildren(el('span', null, md(seeDay) + ' ' + seeHm(cur.e.at) + ' · ' + (cur.f.name || '') + (arr(cur.e.imgs).length > 1 ? ' (' + (cur.i + 1) + '/' + arr(cur.e.imgs).length + ')' : '')));
+    const dl = el('button', 'btn', '받기'); dl.type = 'button'; dl.title = '원본 그림 내려받기';
+    dl.addEventListener('click', async () => { dl.disabled = true; try { await saveFileOf(cur.f); } catch (e) { toast('그림을 못 받았어 · 다시 해 줘'); } dl.disabled = false; });
+    meta.append(dl);
+    $('seeFcap').textContent = (cur.e.title || '') + (arr(cur.e.imgs).length > 1 ? ' · ' + seeStem(cur.f.name) : '');
+    $('seeNav').hidden = items.length < 2; $('seePos').textContent = (k + 1) + ' / ' + items.length;
+    $('seePrev').disabled = k <= 0; $('seeNext').disabled = k >= items.length - 1;
+    seeView.show(cur.f);
+  }
+  function seeStep(n) { const items = seeFlat(), k = items.findIndex((x) => seeSel && x.e.id === seeSel.e && x.i === seeSel.i) + n; if (k < 0 || k >= items.length) return; seeSel = { e: items[k].e.id, i: items[k].i }; renderSee(); }
+  function renderSeeChat() {   // 최근 글 몇 줄 (사용자 · 루나 글만, 진행 글 빼고) — 누르면 아래 대화 기록이 펼쳐짐
+    const box = $('seeChat'); if (!box) return;
+    const all = pastMsgs.concat(chatMsgs).filter((m) => (m.from === 'me' || m.from === 'claude') && !m.mid).slice(-4);
+    box.replaceChildren();
+    if (!all.length) { box.append(el('div', 'msg sys', '기록 없음')); return; }
+    for (const m of all) {
+      const d = el('div', 'msg ' + (m.from === 'me' ? 'me' : 'claude'));
+      d.append(el('span', 'tx', (m.img ? '[사진] ' : '') + (m.file && m.file.name ? '[' + m.file.name + '] ' : '') + (m.text || '')));
+      const at = el('span', 'at', stamp(m.at).split(' ')[1] || '');
+      if (m.see && m.see.id) at.append(seeBtn(m.see));
+      d.append(at); box.append(d);
+    }
+    box.scrollTop = box.scrollHeight;
+  }
+  // 확대 · 밀기 : 두 손가락 = 확대(가운데 기준), 한 손가락 · 마우스 끌기 = 밀기(확대했을 때), 두 번 톡 = 확대 ↔ 맞춤, 휠 = 확대, 맞춤 상태에서 옆으로 밀기 = 다음 · 이전 그림, 위아래로 밀기 = 페이지 내림
+  const seeView = (() => {
+    const stage = $('seeStage'), img = $('seeImg'), msg = $('seeMsg');
+    let w = 0, h = 0, s = 1, x = 0, y = 0, fitS = 1, cur = '', g = null, lastTap = null;
+    const pts = new Map();
+    const rect = () => stage.getBoundingClientRect();
+    const maxS = () => Math.max(fitS * 2, 4);   // 원래 크기 4배까지
+    const zoomed = () => s > fitS * 1.02;
+    const apply = () => { img.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')'; };
+    function clamp() {
+      const r = rect(), W = w * s, H = h * s;
+      x = W <= r.width ? (r.width - W) / 2 : Math.min(0, Math.max(r.width - W, x));
+      y = H <= r.height ? (r.height - H) / 2 : Math.min(0, Math.max(r.height - H, y));
+    }
+    function fit() { const r = rect(); if (!w || !h || !r.width || !r.height) return; fitS = Math.min(r.width / w, r.height / h); s = fitS; clamp(); apply(); }
+    function zoomAt(ns, cx, cy) { ns = Math.min(maxS(), Math.max(fitS, ns)); x = cx - (cx - x) * ns / s; y = cy - (cy - y) * ns / s; s = ns; clamp(); apply(); }
+    const mid = () => { const r = rect(); return [r.width / 2, r.height / 2]; };
+    function base() {   // 손가락 수가 바뀔 때마다 기준을 새로
+      const p = [...pts.values()];
+      if (p.length === 1) g = { n: 1, px: p[0].x, py: p[0].y, x, y, sy: window.scrollY, moved: g && g.n === 2 ? 99 : 0, t: Date.now(), touch: p[0].touch };   // 두 손가락 뒤 남은 손가락은 톡 · 넘김으로 안 셈
+      else if (p.length >= 2) { const [a, b] = p, r = rect(); g = { n: 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: ((a.x + b.x) / 2 - r.left - x) / s, cy: ((a.y + b.y) / 2 - r.top - y) / s, s0: s, moved: 99 }; }
+      else g = null;
+    }
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      try { stage.setPointerCapture(e.pointerId); } catch (er) {}
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse' }); base();
+    });
+    stage.addEventListener('pointermove', (e) => {
+      const p = pts.get(e.pointerId); if (!p || !g) return;
+      p.x = e.clientX; p.y = e.clientY;
+      if (g.n === 1) {
+        const dx = p.x - g.px, dy = p.y - g.py; g.moved = Math.max(g.moved, Math.hypot(dx, dy));
+        if (zoomed()) { x = g.x + dx; y = g.y + dy; clamp(); apply(); stage.classList.add('drag'); }
+        else if (g.touch && !stage.classList.contains('full') && Math.abs(dy) > Math.abs(dx)) window.scrollTo(0, g.sy - dy);   // 맞춤일 땐 위아래 밀기 = 페이지 내림 (무대가 화면 대부분이라)
+      } else {
+        const [a, b] = [...pts.values()], r = rect(), d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        s = Math.min(maxS(), Math.max(fitS, g.s0 * d / g.d)); x = (a.x + b.x) / 2 - r.left - g.cx * s; y = (a.y + b.y) / 2 - r.top - g.cy * s; clamp(); apply();
+      }
+    });
+    const up = (e) => {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId); pts.delete(e.pointerId);
+      if (g && g.n === 1 && !pts.size && e.type === 'pointerup') {
+        const dx = p.x - g.px, dy = p.y - g.py, r = rect();
+        if (g.moved < 10 && Date.now() - g.t < 350) {   // 톡
+          const tx = p.x - r.left, ty = p.y - r.top, now = Date.now();
+          if (lastTap && now - lastTap.t < 350 && Math.hypot(tx - lastTap.x, ty - lastTap.y) < 40) { lastTap = null; if (zoomed()) fit(); else zoomAt(Math.min(maxS(), fitS * 3), tx, ty); }
+          else lastTap = { t: now, x: tx, y: ty };
+        } else if (!zoomed() && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) seeStep(dx < 0 ? 1 : -1);
+      }
+      base(); if (!pts.size) stage.classList.remove('drag');
+    };
+    stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('lostpointercapture', up);
+    stage.addEventListener('wheel', (e) => { if (!w) return; e.preventDefault(); const r = rect(); zoomAt(s * Math.exp(-(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    stage.addEventListener('dblclick', (e) => e.preventDefault());
+    stage.addEventListener('contextmenu', (e) => { if (pts.size) e.preventDefault(); });
+    img.addEventListener('load', () => { if (img.dataset.k !== cur) return; w = img.naturalWidth || w; h = img.naturalHeight || h; img.style.width = w + 'px'; img.style.height = h + 'px'; msg.textContent = ''; img.hidden = false; fit(); if (seeJump) { seeJump = 0; seeTop(); } });
+    img.addEventListener('error', () => { if (img.src) msg.textContent = '그림을 못 불러왔어'; });
+    let rz = 0;
+    const refit = () => { if (!w) return; const was = zoomed(); const r = rect(); const nf = Math.min(r.width / w, r.height / h); if (!was || s < nf) fit(); else { fitS = nf; clamp(); apply(); } };
+    window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (document.body.dataset.tab === 'see' && !stage.classList.contains('full')) seeSize(); refit(); }, 120); });
+    return {
+      show(f) {
+        if (cur === f.id) return;
+        cur = f.id; img.dataset.k = f.id; img.hidden = true; img.removeAttribute('src'); w = f.w || 0; h = f.h || 0; msg.textContent = '불러오는 중…'; g = null; pts.clear();
+        pageUrl(f).then((u) => { if (cur !== f.id) return; if (u) img.src = u; else msg.textContent = '그림을 못 불러왔어'; });
+      },
+      clear() { cur = ''; img.hidden = true; img.removeAttribute('src'); msg.textContent = ''; },
+      fit, refit, zoom(k) { const [cx, cy] = mid(); zoomAt(s * k, cx, cy); },
+    };
+  })();
+  function seeFullOn() {
+    const st = $('seeStage'); if (st.classList.contains('full')) return;
+    st.classList.add('full'); document.documentElement.classList.add('see-lock'); $('seeFull').textContent = '× 닫기';
+    try { history.pushState({ seeFull: 1 }, ''); } catch (e) {}   // 폰 '뒤로' = 닫기
+    requestAnimationFrame(seeView.refit);
+  }
+  function seeFullOff(viaBack) {
+    const st = $('seeStage'); if (!st.classList.contains('full')) return;
+    st.classList.remove('full'); document.documentElement.classList.remove('see-lock'); $('seeFull').textContent = '크게';
+    if (!viaBack && history.state && history.state.seeFull) { try { history.back(); } catch (e) {} }
+    requestAnimationFrame(seeView.refit);
+  }
+  window.addEventListener('popstate', () => seeFullOff(true));
   // 페이지 4 : 수변전일지 (읽기만, 2026-11-20 사용자 "업무판에 저장하는칸 따로만들어봐 거기저장해 난 거기서 볼수잇나?")
   // 시설팀 입력 페이지(새 저장소 index.html)가 ppld 'sl_<일지 열쇠 해시 16>_<날짜>'에 일지 열쇠로 암호화해 넣은 지침을 풂 — 일지 열쇠는 판 문서 sublog_key(판 키로 암호화)
   // 입력 시각 — 날짜별, 앞에서부터 그날 이상인 첫 줄 (입력 페이지 index.html SCHED · log_web_read.py SCHED 와 같게, 사용자 12/3 "9시 13시 18시 24시")
@@ -2027,6 +2310,24 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     $('slides').addEventListener('click', backToList);   // 쭉 보기 : 아무 장이나 누르면 목록으로
     subs.repIndex = sub('rep_index', (v) => { repIndex = arr(v && v.list); repCounts(); if (['rep', 'pow'].includes(document.body.dataset.tab) && !repOpen) renderReports(); });   // 보고서 숫자 = 일반만, 전력관리 숫자 = reg 있는 것 (11/20)
     subs.files = sub('files', (v) => { fileIdx = arr(v && v.list); $('fileCount').hidden = !fileIdx.length; $('fileCount').textContent = fileIdx.length; if (document.body.dataset.tab === 'file') renderFiles(); });
+    // 12/11 보기 탭 : 올린 날 목록 · 오늘 것 구독 (새 그림 = 탭에 '새'), 버튼 · 키
+    subs.seeIndex = sub('see_index', (v) => { seeDates = arr(v && v.dates).filter(isDate).sort().reverse(); if (document.body.dataset.tab === 'see') renderSee(); });
+    seeSubToday(); setInterval(() => { seeSubToday(); }, 60000);
+    $('tabSee').addEventListener('click', () => setTab('see'));
+    $('seeDay').addEventListener('change', () => seePick($('seeDay').value));
+    $('seePrev').addEventListener('click', () => seeStep(-1));
+    $('seeNext').addEventListener('click', () => seeStep(1));
+    $('seeIn').addEventListener('click', () => seeView.zoom(1.6));
+    $('seeOut').addEventListener('click', () => seeView.zoom(1 / 1.6));
+    $('seeFit').addEventListener('click', () => seeView.fit());
+    $('seeFull').addEventListener('click', () => { if ($('seeStage').classList.contains('full')) seeFullOff(); else seeFullOn(); });
+    $('seeChat').addEventListener('click', () => { if ($('board').hidden) return; openDock(); });
+    document.addEventListener('keydown', (e) => {
+      if (document.body.dataset.tab !== 'see' || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
+      if (e.key === 'Escape' && $('seeStage').classList.contains('full')) { e.preventDefault(); seeFullOff(); }
+      else if (e.key === 'ArrowLeft') seeStep(-1); else if (e.key === 'ArrowRight') seeStep(1);
+      else if (e.key === '+' || e.key === '=') seeView.zoom(1.6); else if (e.key === '-') seeView.zoom(1 / 1.6); else if (e.key === '0') seeView.fit();
+    });
     // 12/04 검색 칸 : 치는 대로 거름 (엔터 없이) · Esc = 지움 (빈 칸이면 칸에서 나감) · 엔터 = 폰 자판 닫기 · 처음 쓸 때 안 글(find_text) 불러옴
     const findOn = (inp, tabOf, draw) => {
       inp.addEventListener('focus', findLoad);
@@ -2039,7 +2340,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     findOn($('fileFind'), () => 'file', renderFiles);
     findOn($('repFind'), () => (document.body.dataset.tab === 'pow' ? 'pow' : 'rep'), () => { if (!repOpen) renderReports(); });
     let t0 = 'day'; try { t0 = localStorage.getItem('mb_tab') || 'day'; } catch (e) {}
-    setTab(['rep', 'file', 'pow', 'log'].includes(t0) ? t0 : 'day');
+    setTab(['rep', 'file', 'pow', 'log', 'see'].includes(t0) ? t0 : 'day');
     $('chatForm').addEventListener('submit', (e) => { e.preventDefault(); sendChat(); });
     $('chatText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); } });
     $('chatText').addEventListener('focus', openDock);
