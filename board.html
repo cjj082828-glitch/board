@@ -121,6 +121,30 @@ html.see-lock,html.see-lock body{overflow:hidden}
 .see-chat .msg .tx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .see-chat .msg .at{margin-top:1px}
 body[data-tab="see"] .dock .msgs{min-height:80px;max-height:min(30vh,240px)}   /* 보기 탭에선 대화 기록을 낮게 펼쳐 그림이 덜 가리게 */
+/* 12/11 그리기 (사용자 "판에 만들어" — SK에 보낼 CCTV 추가 위치를 도면 · 사진 위에 손으로) : 화면 가득, 위 = 닫기 · 이름 · 맞춤 · 보내기, 아래 = 색 · 굵기 · 되돌리기 · 다 지우기 */
+.pen{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#0E1013;color:var(--ink)}
+html.pen-lock,html.pen-lock body{overflow:hidden}
+html.pen-lock .toast{z-index:80;width:max-content;text-align:center}
+.pen-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;padding:8px max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px));background:#1A1E24}
+.pen-bar.t{flex-wrap:nowrap;gap:6px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.pen-bar.b{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.pen-bar .btn{height:38px;padding:0 9px;font-size:14.5px;white-space:nowrap}
+.pen-bar .btn.arm{background:var(--red);border-color:var(--red);color:var(--accent-ink)}
+.pen-name{flex:1;min-width:0;font-size:13.5px;color:var(--ink-2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pen-stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain;cursor:crosshair}
+.pen-stage>img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;background:#fff;pointer-events:none;-webkit-user-drag:none}
+.pen-stage>canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.pen-c{flex:none;width:36px;height:36px;padding:0;border:3px solid transparent;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px #1A1E24;cursor:pointer}
+.pen-c[aria-pressed="true"]{border-color:#FFFFFF}
+.pen-w{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:38px;padding:0;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface);cursor:pointer}
+.pen-w i{display:block;width:22px;height:var(--w);border-radius:9px;background:var(--ink)}
+.pen-w[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.pen-w[aria-pressed="true"] i{background:var(--accent-ink)}
+.pen-sep{flex:none;width:1px;height:26px;background:var(--line)}
+.file-view .fv-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.file-view .fv-ft .s-pg{margin:0}
+.msg .att-pen{display:none;height:30px;margin:0 0 6px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.msg .att.big+.att-pen{display:block}
 .log-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 #logDate{height:34px;width:124px;padding:0 24px 0 9px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;caret-color:transparent;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23AEB5BF' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center}
 .cal{position:fixed;z-index:30;width:280px;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
@@ -626,6 +650,11 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
 
   <footer class="foot" id="foot" hidden></footer>
 </div>
+<div class="pen" id="pen" hidden role="dialog" aria-label="그림 위에 그리기">
+  <div class="pen-bar t"><button class="btn" id="penClose" type="button" title="닫기 (Esc · 뒤로)">× 닫기</button><span class="pen-name" id="penName"></span><button class="btn" id="penFit" type="button" title="한 화면에 맞춤">맞춤</button><button class="btn solid" id="penSend" type="button" title="원래 해상도로 합쳐 대화에 첨부">보내기</button></div>
+  <div class="pen-stage" id="penStage"><img id="penImg" alt="" draggable="false"><canvas id="penInk"></canvas><div class="see-msg" id="penMsg"></div></div>
+  <div class="pen-bar b"><button class="pen-c" type="button" data-c="0" style="--c:#FF2B2B" aria-label="빨강"></button><button class="pen-c" type="button" data-c="1" style="--c:#2F7BFF" aria-label="파랑"></button><span class="pen-sep"></span><button class="pen-w" type="button" data-w="0" style="--w:3px" aria-label="가늘게"><i></i></button><button class="pen-w" type="button" data-w="1" style="--w:8px" aria-label="굵게"><i></i></button><span class="pen-sep"></span><button class="btn" id="penUndo" type="button" title="마지막 선 지우기 (Ctrl+Z)">되돌리기</button><button class="btn" id="penClear" type="button" title="한 번 더 누르면 다 지움">다 지우기</button></div>
+</div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1045,7 +1074,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   function msgNode(m) {
     const cls = m.from === 'claude' ? 'claude' : m.from === 'me' ? 'me' : 'sys';
     const d = el('div', 'msg ' + cls);
-    if (m.img) d.append(attImg(String(m.img)));
+    if (m.img) d.append(attImg(String(m.img), m.at));
     if (m.file && m.file.id) d.append(attFile(m.file));
     d.append(document.createTextNode(m.text || ''));
     if (cls !== 'sys') {
@@ -1122,12 +1151,16 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     }).catch(() => { imgUrls.delete(imgId); return ''; }));
     return imgUrls.get(imgId);
   }
-  function attImg(imgId) {
+  // 사진 + '그리기' 단추 (사진을 눌러 크게 볼 때만 보임, 12/11)
+  function attImg(imgId, at) {
     const im = el('img', 'att'); im.alt = '붙인 사진';
     im.addEventListener('click', () => im.classList.toggle('big'));
     im.addEventListener('load', () => { const b = $('msgs'); if (b.scrollHeight - b.scrollTop - b.clientHeight < 260) b.scrollTop = b.scrollHeight; });
     loadImg(imgId).then((u) => { if (u) im.src = u; else im.alt = '사진을 못 불러왔어'; });
-    return im;
+    const pb = el('button', 'att-pen', '그리기'); pb.type = 'button'; pb.title = '이 사진 위에 펜으로 그려서 보내기';
+    pb.addEventListener('click', (e) => { e.stopPropagation(); $('chatText').blur(); penOpen({ url: loadImg(imgId), name: '대화 사진 ' + penStamp(at) + '.jpg', type: 'image/jpeg' }); });
+    const fr = document.createDocumentFragment(); fr.append(im, pb);
+    return fr;
   }
   // 파일 : 60만 바이트씩 잘라 암호화 → fil_<id>_<번호> 문서들(문서 한도 1MB) + 대화 글에 file {id,name,size,type,n}. 사진(image/*)은 위 사진 방식
   // 판 → PC : 감시 프로그램이 업무판/받은 파일/ 에 저장, PC → 판 : board.py send-file (사용자 10/29 "보드 채팅창으로 파일도 주고받을 수 있게, 메일로 왔다 갔다 할 필요 없이")
@@ -1362,7 +1395,9 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const meta = $('seeMeta'); meta.replaceChildren(el('span', null, md(seeDay) + ' ' + seeHm(cur.e.at) + ' · ' + (cur.f.name || '') + (arr(cur.e.imgs).length > 1 ? ' (' + (cur.i + 1) + '/' + arr(cur.e.imgs).length + ')' : '')));
     const dl = el('button', 'btn', '받기'); dl.type = 'button'; dl.title = '원본 그림 내려받기';
     dl.addEventListener('click', async () => { dl.disabled = true; try { await saveFileOf(cur.f); } catch (e) { toast('그림을 못 받았어 · 다시 해 줘'); } dl.disabled = false; });
-    meta.append(dl);
+    const pb = el('button', 'btn', '그리기'); pb.type = 'button'; pb.title = '이 그림 위에 펜으로 그려서 대화로 보내기';
+    pb.addEventListener('click', () => penOpen({ url: pageUrl(cur.f), name: cur.f.name || '그림', type: cur.f.type }));
+    meta.append(dl, pb);
     $('seeFcap').textContent = (cur.e.title || '') + (arr(cur.e.imgs).length > 1 ? ' · ' + seeStem(cur.f.name) : '');
     $('seeNav').hidden = items.length < 2; $('seePos').textContent = (k + 1) + ' / ' + items.length;
     $('seePrev').disabled = k <= 0; $('seeNext').disabled = k >= items.length - 1;
@@ -1467,7 +1502,157 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (!viaBack && history.state && history.state.seeFull) { try { history.back(); } catch (e) {} }
     requestAnimationFrame(seeView.refit);
   }
-  window.addEventListener('popstate', () => seeFullOff(true));
+  // 그리기 화면이 열려 있으면 '뒤로' = 그리기 닫기만 (보기 탭 '크게'는 그대로, 12/11)
+  window.addEventListener('popstate', () => { if (penSkipPop) { penSkipPop = false; return; } if (penOn) { pen.back(); return; } seeFullOff(true); });
+  // 12/11 그리기 (사용자 "판에 만들어" — SK에 보낼 CCTV 추가 위치를 자료실 준공도면 · 현장 사진 위에 손으로 그려 보냄)
+  //  자료실 펼친 그림 · 대화 사진(크게) · 보기 탭의 '그리기' → 화면 가득 : 한 손가락 · 펜 · 마우스 왼쪽 = 그리기, 두 손가락 = 확대 · 이동, 휠 = 확대, 마우스 가운데 · 오른쪽 끌기 = 이동
+  //  선은 그림 원래 픽셀 자리로 모음 (굵기 = 그릴 때 화면 px ÷ 확대 → 확대해서 그리면 가늘게) → 보내기 = 원래 해상도 캔버스에 그림 + 선을 합쳐 파일 첨부(upFile — 사진 줄이기 shrink 안 거침)로 오늘 대화에 → 감시가 받은 파일/<날짜>_<원래 이름> 그림.jpg
+  //  두 손가락이 닿기 전 0.3초 안에 시작한 선은 확대하려던 것으로 보고 지움 · 확대 뒤 남은 한 손가락은 다 뗄 때까지 안 그림 · 안 보내고 닫기 · 다 지우기는 한 번 더 눌러야
+  const PEN_C = ['#FF2B2B', '#2F7BFF'], PEN_W = [3, 8];   // 빨강 · 파랑, 굵기 2단 (화면 px)
+  let penOn = false, penSkipPop = false;
+  const penStamp = (at) => { const t = Date.parse(at || ''), k = new Date((isNaN(t) ? Date.now() : t) + 9 * 3600e3), p = (n) => String(n).padStart(2, '0'); return p(k.getUTCMonth() + 1) + '-' + p(k.getUTCDate()) + ' ' + p(k.getUTCHours()) + p(k.getUTCMinutes()); };   // 대화 사진 이름용 한국 시각 'MM-DD HHMM'
+  const penOpen = (o) => pen.open(o);
+  const pen = (() => {
+    const box = $('pen'), stage = $('penStage'), img = $('penImg'), cv = $('penInk'), msg = $('penMsg');
+    const pts = new Map(), arms = {};
+    let w = 0, h = 0, s = 1, x = 0, y = 0, fitS = 1, dpr = 1, raf = 0, tok = 0, rz = 0;
+    let label = '', ext = 'jpg', strokes = [], cur = null, g = null, lock = false, ci = 0, wi = 0, sent = false, busy = false;
+    const rect = () => stage.getBoundingClientRect();
+    const maxS = () => Math.max(fitS * 2, 4);   // 원래 크기 4배까지
+    function clamp() { const r = rect(), W = w * s, H = h * s; x = W <= r.width ? (r.width - W) / 2 : Math.min(0, Math.max(r.width - W, x)); y = H <= r.height ? (r.height - H) / 2 : Math.min(0, Math.max(r.height - H, y)); }
+    function apply() { img.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')'; sched(); }
+    function fit() { const r = rect(); if (!w || !h || !r.width || !r.height) return; fitS = Math.min(r.width / w, r.height / h); s = fitS; clamp(); apply(); }
+    function zoomAt(ns, cx, cy) { if (!w) return; ns = Math.min(maxS(), Math.max(fitS, ns)); x = cx - (cx - x) * ns / s; y = cy - (cy - y) * ns / s; s = ns; clamp(); apply(); }
+    function size() { const r = rect(); dpr = Math.min(window.devicePixelRatio || 1, 3); cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr)); }
+    function line(k, st) {   // 선 하나 (점 하나뿐이면 동그라미)
+      const p = st.p; k.strokeStyle = k.fillStyle = st.c; k.lineWidth = st.w; k.lineCap = 'round'; k.lineJoin = 'round'; k.beginPath();
+      if (p.length === 2) { k.arc(p[0], p[1], st.w / 2, 0, Math.PI * 2); k.fill(); return; }
+      k.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) k.lineTo(p[i], p[i + 1]); k.stroke();
+    }
+    function paint() { raf = 0; const k = cv.getContext('2d'); k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, cv.width, cv.height); if (!w) return; k.setTransform(dpr * s, 0, 0, dpr * s, dpr * x, dpr * y); for (const st of strokes) line(k, st); }
+    function sched() { if (!raf) raf = requestAnimationFrame(paint); }
+    function btns() {
+      const none = !strokes.length || busy;
+      $('penUndo').disabled = none; $('penClear').disabled = none; $('penSend').disabled = none || !w; $('penSend').textContent = busy ? '보내는 중…' : '보내기';
+      box.querySelectorAll('.pen-c').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.c === ci)));
+      box.querySelectorAll('.pen-w').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.w === wi)));
+    }
+    const IDLE = { close: '× 닫기', clear: '다 지우기' }, ARMB = { close: 'penClose', clear: 'penClear' };
+    function arm(k, text) {   // 한 번 더 눌러야 (3초 안) — 두 번째면 true
+      const b = $(ARMB[k]);
+      if (arms[k]) { disarm(); return true; }
+      disarm(); b.classList.add('arm'); b.textContent = '한 번 더'; toast(text);
+      arms[k] = setTimeout(disarm, 3000);
+      return false;
+    }
+    function disarm() { for (const k of Object.keys(ARMB)) { clearTimeout(arms[k]); arms[k] = 0; const b = $(ARMB[k]); b.classList.remove('arm'); b.textContent = IDLE[k]; } }
+    const toImg = (cx, cy) => { const r = rect(); return [(cx - r.left - x) / s, (cy - r.top - y) / s]; };
+    function start(e) {
+      const [ix, iy] = toImg(e.clientX, e.clientY), st = { c: PEN_C[ci], w: PEN_W[wi] / s, p: [ix, iy] };
+      strokes.push(st); cur = { st, id: e.pointerId, t: Date.now(), lx: e.clientX, ly: e.clientY }; sched(); btns();
+    }
+    function add(cx, cy) { if (Math.hypot(cx - cur.lx, cy - cur.ly) < 1) return; cur.lx = cx; cur.ly = cy; const [ix, iy] = toImg(cx, cy); cur.st.p.push(ix, iy); }
+    function finish(drop) { if (!cur) return; if (drop) { const i = strokes.indexOf(cur.st); if (i >= 0) strokes.splice(i, 1); } cur = null; sched(); btns(); }
+    function pinchBase() { const [a, b] = [...pts.values()], r = rect(); g = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: ((a.x + b.x) / 2 - r.left - x) / s, cy: ((a.y + b.y) / 2 - r.top - y) / s, s0: s }; }
+    stage.addEventListener('pointerdown', (e) => {
+      if (!w || busy) return;
+      e.preventDefault();
+      try { stage.setPointerCapture(e.pointerId); } catch (er) {}
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (e.pointerType === 'mouse' && e.button !== 0) { if (cur) finish(false); g = { pan: 1, px: e.clientX, py: e.clientY, x, y }; lock = true; return; }   // 마우스 가운데 · 오른쪽 끌기 = 이동
+      if (pts.size === 1) { if (!lock) { disarm(); start(e); } }
+      else if (pts.size === 2) { if (cur) finish(Date.now() - cur.t < 300); lock = true; pinchBase(); }
+    });
+    stage.addEventListener('pointermove', (e) => {
+      const p = pts.get(e.pointerId); if (!p) return;
+      p.x = e.clientX; p.y = e.clientY;
+      if (g && g.pan) { x = g.x + p.x - g.px; y = g.y + p.y - g.py; clamp(); apply(); return; }
+      if (pts.size >= 2 && g) { const [a, b] = [...pts.values()], r = rect(), d = Math.hypot(a.x - b.x, a.y - b.y) || 1; s = Math.min(maxS(), Math.max(fitS, g.s0 * d / g.d)); x = (a.x + b.x) / 2 - r.left - g.cx * s; y = (a.y + b.y) / 2 - r.top - g.cy * s; clamp(); apply(); return; }
+      if (cur && cur.id === e.pointerId) { const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of ev.length ? ev : [e]) add(q.clientX, q.clientY); sched(); }
+    });
+    const up = (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if (cur && cur.id === e.pointerId) finish(false);
+      if (pts.size >= 2) pinchBase(); else g = null;
+      if (!pts.size) lock = false;
+    };
+    stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('lostpointercapture', up);
+    stage.addEventListener('wheel', (e) => { if (!w) return; e.preventDefault(); const r = rect(); zoomAt(s * Math.exp(-(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    stage.addEventListener('contextmenu', (e) => e.preventDefault());
+    img.addEventListener('load', () => { if (img.dataset.k !== String(tok)) return; w = img.naturalWidth; h = img.naturalHeight; img.style.width = w + 'px'; img.style.height = h + 'px'; msg.textContent = ''; img.hidden = false; size(); fit(); btns(); });
+    img.addEventListener('error', () => { if (penOn && img.getAttribute('src')) msg.textContent = '그림을 못 불러왔어'; });
+    function open(o) {
+      const t = ++tok;
+      strokes = []; cur = null; g = null; lock = false; pts.clear(); sent = false; busy = false; w = h = 0; disarm();
+      const nm = String(o.name || '그림');
+      label = nm.replace(/\.[^.]+$/, '') + (o.page ? ' ' + o.page : '');
+      ext = /png/i.test(o.type || '') || /\.png$/i.test(nm) ? 'png' : 'jpg';
+      $('penName').textContent = label; $('penName').title = label;
+      img.hidden = true; img.removeAttribute('src'); img.dataset.k = String(t); msg.textContent = '불러오는 중…';
+      box.hidden = false; document.documentElement.classList.add('pen-lock'); penOn = true;
+      try { history.pushState({ pen: 1 }, ''); } catch (e) {}   // 폰 '뒤로' = 닫기
+      size(); paint(); btns();
+      Promise.resolve(o.url).then((u) => { if (t !== tok) return; if (u) img.src = u; else msg.textContent = '그림을 못 불러왔어'; }, () => { if (t === tok) msg.textContent = '그림을 못 불러왔어'; });
+      toast('한 손가락 = 그리기 · 두 손가락 = 확대 · 이동');
+    }
+    function close(viaBack) {
+      if (!penOn) return;
+      penOn = false; tok++; disarm(); box.hidden = true; document.documentElement.classList.remove('pen-lock');
+      img.removeAttribute('src'); img.hidden = true; strokes = []; cur = null; g = null; lock = false; pts.clear(); w = h = 0; cv.width = cv.height = 1;
+      if (!viaBack && history.state && history.state.pen) { penSkipPop = true; try { history.back(); } catch (e) { penSkipPop = false; } }
+    }
+    function tryClose(viaBack) {   // 그렸는데 안 보냈으면 한 번 더 눌러야 닫힘 (뒤로도 같음)
+      const stay = () => { if (viaBack) { try { history.pushState({ pen: 1 }, ''); } catch (e) {} } };
+      if (busy) { stay(); toast('보내는 중이야 · 잠깐만'); return; }
+      if (strokes.length && !sent && !arm('close', '안 보내고 닫으려면 한 번 더')) { stay(); return; }
+      close(viaBack);
+    }
+    function undo() { if (busy || !strokes.length) return; strokes.pop(); cur = null; disarm(); sched(); btns(); }
+    async function send() {
+      if (busy || !strokes.length || !w) return;
+      busy = true; disarm(); btns(); toast('합치는 중…');
+      try {
+        let W = w, H = h, k = 1;
+        const MA = 48e6, MS = 16384;   // 폰 웹뷰 캔버스 한도 — 넘는 그림만 그만큼 줄임 (CCTV 도면 3306×2334는 그대로)
+        if (W * H > MA || Math.max(W, H) > MS) { k = Math.min(Math.sqrt(MA / (W * H)), MS / Math.max(W, H)); W = Math.floor(w * k); H = Math.floor(h * k); }
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const t = c.getContext('2d'); t.fillStyle = '#FFFFFF'; t.fillRect(0, 0, W, H); t.drawImage(img, 0, 0, W, H);
+        t.setTransform(k, 0, 0, k, 0, 0); for (const st of strokes) line(t, st);
+        const b = await new Promise((res) => c.toBlob(res, ext === 'png' ? 'image/png' : 'image/jpeg', 0.92));
+        c.width = c.height = 1;
+        if (!b) throw new Error('blob');
+        if (b.size > FMAX) { toast('합친 그림이 50MB를 넘어 · 못 보내'); return; }
+        const nm = label + ' 그림.' + ext;
+        const f = await upFile(new File([b], nm, { type: b.type }));
+        await append('chat_' + kstToday(), { id: uid(), from: 'me', text: '', at: nowIso(), file: f });
+        sent = true; busy = false; waitingSince = Date.now();
+        close(); toast('보냄 · ' + nm + (k < 1 ? ' (너무 커서 ' + Math.round(k * 100) + '%로)' : '')); openDock(); renderChat(); setTimeout(renderChat, 301000);
+      } catch (e) { toast('못 보냈어 · 다시 보내기 눌러 줘'); }
+      finally { busy = false; if (penOn) btns(); }
+    }
+    box.querySelectorAll('.pen-c').forEach((b) => b.addEventListener('click', () => { ci = +b.dataset.c; btns(); }));
+    box.querySelectorAll('.pen-w').forEach((b) => b.addEventListener('click', () => { wi = +b.dataset.w; btns(); }));
+    $('penUndo').addEventListener('click', undo);
+    $('penClear').addEventListener('click', () => { if (!strokes.length || busy || !arm('clear', '한 번 더 누르면 다 지워져')) return; strokes = []; cur = null; sched(); btns(); });
+    $('penFit').addEventListener('click', fit);
+    $('penSend').addEventListener('click', send);
+    $('penClose').addEventListener('click', () => tryClose(false));
+    window.addEventListener('keydown', (e) => {   // 그리기 화면에선 키를 여기서만 (보기 탭 화살표 · +/- 등이 뒤에서 안 움직이게)
+      if (!penOn) return;
+      e.stopImmediatePropagation();
+      const r = rect();
+      if (e.key === 'Escape') { e.preventDefault(); tryClose(false); }
+      else if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); }
+      else if (e.key === '0') fit(); else if (e.key === '+' || e.key === '=') zoomAt(s * 1.6, r.width / 2, r.height / 2); else if (e.key === '-') zoomAt(s / 1.6, r.width / 2, r.height / 2);
+    }, true);
+    window.addEventListener('resize', () => {
+      if (!penOn) return; clearTimeout(rz);
+      rz = setTimeout(() => { if (!penOn) return; size(); if (!w) return; const was = s > fitS * 1.02, r = rect(), nf = Math.min(r.width / w, r.height / h); if (!was || s < nf) fit(); else { fitS = nf; clamp(); apply(); } paint(); }, 120);
+    });
+    btns();
+    return { open, back: () => tryClose(true) };
+  })();
   // 페이지 4 : 수변전일지 (읽기만, 2026-11-20 사용자 "업무판에 저장하는칸 따로만들어봐 거기저장해 난 거기서 볼수잇나?")
   // 시설팀 입력 페이지(새 저장소 index.html)가 ppld 'sl_<일지 열쇠 해시 16>_<날짜>'에 일지 열쇠로 암호화해 넣은 지침을 풂 — 일지 열쇠는 판 문서 sublog_key(판 키로 암호화)
   // 입력 시각 — 날짜별, 앞에서부터 그날 이상인 첫 줄 (입력 페이지 index.html SCHED · log_web_read.py SCHED 와 같게, 사용자 12/3 "9시 13시 18시 24시")
@@ -1925,7 +2110,11 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     pg.forEach((p, i) => {
       const im = el('img', 's-img'); im.alt = (f.name || '파일') + ' ' + (i + 1) + '쪽'; im.loading = 'lazy';
       pageUrl(p).then((u) => { if (u) im.src = u; else im.replaceWith(el('p', 'rep-empty', (i + 1) + '쪽을 못 불러왔어')); });
-      box.append(im, el('div', 's-pg', (i + 1) + ' / ' + pg.length));
+      // 12/11 그리기 단추 (눌러도 펼친 칸이 접히지 않게 막음)
+      const ft = el('div', 'fv-ft'), pb = el('button', 'btn sm', '그리기'); pb.type = 'button'; pb.title = '이 그림 위에 펜으로 그려서 대화로 보내기';
+      pb.addEventListener('click', (e) => { e.stopPropagation(); penOpen({ url: pageUrl(p), name: f.name || '그림', page: pg.length > 1 ? (i + 1) + '쪽' : '', type: p.type }); });
+      ft.append(pb, el('div', 's-pg', (i + 1) + ' / ' + pg.length));
+      box.append(im, ft);
     });
     r.after(box); fileOpen.add(f.id); r.setAttribute('aria-expanded', 'true');
   }
@@ -2486,7 +2675,8 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
         const oy = getComputedStyle(x).overflowY;
         if ((oy === 'auto' || oy === 'scroll') && x.scrollHeight > x.clientHeight + 1) { inner = x.scrollTop; break; }
       }
-      on = window.scrollY <= 0 && inner <= 0;
+      // 12/11 그리기 화면에선 아래로 긋는 선이 새로고침이 되지 않게
+      on = !penOn && window.scrollY <= 0 && inner <= 0;
       if (on) { y0 = e.touches[0].clientY; dist = 0; }
     }, { passive: true });
     document.addEventListener('touchmove', (e) => {
