@@ -1292,7 +1292,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   // 페이지 6 : 보기 (12/11 사용자 음성 "대화창 그림이 너무 작더라 · 실시간으로 너랑 소통하면서 자료 볼 수 있는 탭") — PC board.py show 날짜 "제목" "설명" 그림…
   //  see_<날짜> {date, list:[{id, at, title, text, imgs:[{id,name,size,type,n,w,h,th}]}]} (올린 순서, 그림 = fil_ 조각 원본 화질, th = 작은 그림) + see_index {dates}
   //  오늘 것은 늘 구독 → 보기 탭에 있으면 새 그림으로 바로 넘어가고, 다른 탭이면 탭에 '새' (본 시각 = localStorage mb_see_seen)
-  let seeDates, seeDay = '', seeDoc, seeTodayDoc, seeTodayDate = '', seeSel = null, seeSeen = '';   // undefined = 아직 못 받음, null = 없음
+  let seeDates, seeDay = '', seeDoc, seeTodayDoc, seeTodayDate = '', seeSel = null, seeSeen = '', seeKeep = false;   // undefined = 아직 못 받음, null = 없음
   try { seeSeen = localStorage.getItem('mb_see_seen') || ''; } catch (e) {}
   let penOn = false, seeTemp = null;   // 펜 켬 · 자료실 · 대화 사진을 잠깐 띄운 것 {f, from, tab, y, dock} (12/11)
   const seeList = (d) => arr(d && d.list).filter((e) => e && arr(e.imgs).length);
@@ -1357,6 +1357,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     $('seeStage').style.setProperty('--see-h', Math.max(260, Math.round(innerHeight - tabs - dock - 56)) + 'px');
   }
   function renderSee() {
+    const keep = seeKeep; seeKeep = false;
     if (document.body.dataset.tab !== 'see') return;
     seeSubToday(); seeDefault();
     if (seeTemp) { seeTempShow(); return; }
@@ -1383,7 +1384,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
       const src = x.f.th || x.f; pageUrl(src).then((u) => { if (u) im.src = u; });
       b.append(im, el('span', null, seeStem(x.f.name) || x.e.title || '그림'));
-      b.addEventListener('click', () => { seeSel = { e: x.e.id, i: x.i }; renderSee(); });
+      b.addEventListener('click', () => { seeKeep = !!seeSel && seeSel.e === x.e.id; seeSel = { e: x.e.id, i: x.i }; renderSee(); });
       tb.append(b);
     });
     const on = tb.children[k]; if (on) requestAnimationFrame(() => { const r = on.getBoundingClientRect(), p = tb.getBoundingClientRect(); if (r.left < p.left || r.right > p.right) tb.scrollLeft += r.left - p.left - (p.width - r.width) / 2; });
@@ -1396,9 +1397,9 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     $('seeFcap').textContent = (cur.e.title || '') + (arr(cur.e.imgs).length > 1 ? ' · ' + seeStem(cur.f.name) : '');
     $('seeNav').hidden = items.length < 2; $('seePos').textContent = (k + 1) + ' / ' + items.length;
     $('seePrev').disabled = k <= 0; $('seeNext').disabled = k >= items.length - 1;
-    seeView.show(cur.f);
+    seeView.show(cur.f, keep);
   }
-  function seeStep(n) { if (seeTemp) return; const items = seeFlat(), k = items.findIndex((x) => seeSel && x.e.id === seeSel.e && x.i === seeSel.i) + n; if (k < 0 || k >= items.length) return; seeSel = { e: items[k].e.id, i: items[k].i }; renderSee(); }
+  function seeStep(n) { if (seeTemp) return; const items = seeFlat(), k = items.findIndex((x) => seeSel && x.e.id === seeSel.e && x.i === seeSel.i) + n; if (k < 0 || k >= items.length) return; seeKeep = !!seeSel && seeSel.e === items[k].e.id; seeSel = { e: items[k].e.id, i: items[k].i }; renderSee(); }
   function renderSeeChat() {   // 최근 글 몇 줄 (사용자 · 루나 글만, 진행 글 빼고) — 누르면 아래 대화 기록이 펼쳐짐
     const box = $('seeChat'); if (!box) return;
     const all = pastMsgs.concat(chatMsgs).filter((m) => (m.from === 'me' || m.from === 'claude') && !m.mid).slice(-4);
@@ -1423,7 +1424,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   const penStamp = (at) => { const t = Date.parse(at || ''), k = new Date((isNaN(t) ? Date.now() : t) + 9 * 3600e3), p = (n) => String(n).padStart(2, '0'); return p(k.getUTCMonth() + 1) + '-' + p(k.getUTCDate()) + ' ' + p(k.getUTCHours()) + p(k.getUTCMinutes()); };   // 대화 사진 이름용 한국 시각 'MM-DD HHMM'
   const seeView = (() => {
     const stage = $('seeStage'), img = $('seeImg'), msg = $('seeMsg'), cv = $('seeInk');
-    let w = 0, h = 0, s = 1, x = 0, y = 0, fitS = 1, cur = '', g = null, lastTap = null;
+    let w = 0, h = 0, s = 1, x = 0, y = 0, fitS = 1, cur = '', g = null, lastTap = null, keepV = null;
     const pts = new Map();
     const inks = new Map();   // 그림 id → { st: 선, un: 되돌리기, re: 다시 하기 }
     let pen = false, curF = null, ci = 0, wi = 0, stroke = null, pg = null, lock = false, busy = false, raf = 0, told = false;
@@ -1437,6 +1438,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       y = H <= r.height ? (r.height - H) / 2 : Math.min(0, Math.max(r.height - H, y));
     }
     function fit() { const r = rect(); if (!w || !h || !r.width || !r.height) return; fitS = Math.min(r.width / w, r.height / h); s = fitS; clamp(); apply(); }
+    function keepView() { const k = keepV, r = rect(); keepV = null; fit(); if (!w || !h || !r.width || !r.height) return; s = Math.min(maxS(), Math.max(fitS, k.dw / w)); x = r.width / 2 - k.u * w * s; y = r.height / 2 - k.v * h * s; clamp(); apply(); }
     function zoomAt(ns, cx, cy) { ns = Math.min(maxS(), Math.max(fitS, ns)); x = cx - (cx - x) * ns / s; y = cy - (cy - y) * ns / s; s = ns; clamp(); apply(); }
     const mid = () => { const r = rect(); return [r.width / 2, r.height / 2]; };
     function base() {   // 손가락 수가 바뀔 때마다 기준을 새로
@@ -1595,7 +1597,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     stage.addEventListener('wheel', (e) => { if (!w) return; e.preventDefault(); const r = rect(); zoomAt(s * Math.exp(-(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
     stage.addEventListener('dblclick', (e) => e.preventDefault());
     stage.addEventListener('contextmenu', (e) => { if (pts.size || pen) e.preventDefault(); });
-    img.addEventListener('load', () => { if (img.dataset.k !== cur) return; w = img.naturalWidth || w; h = img.naturalHeight || h; img.style.width = w + 'px'; img.style.height = h + 'px'; msg.textContent = ''; img.hidden = false; fit(); btns(); if (seeJump) { seeJump = 0; seeTop(); } });
+    img.addEventListener('load', () => { if (img.dataset.k !== cur) return; w = img.naturalWidth || w; h = img.naturalHeight || h; img.style.width = w + 'px'; img.style.height = h + 'px'; msg.textContent = ''; img.hidden = false; if (keepV) keepView(); else fit(); btns(); if (seeJump) { seeJump = 0; seeTop(); } });
     img.addEventListener('error', () => { if (img.src) msg.textContent = '그림을 못 불러왔어'; });
     let rz = 0;
     const refit = () => { if (!w) return; const was = zoomed(); const r = rect(); const nf = Math.min(r.width / w, r.height / h); if (!was || s < nf) fit(); else { fitS = nf; clamp(); apply(); } };
@@ -1607,8 +1609,9 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     $('seeClear').addEventListener('click', wipe); $('seeSend').addEventListener('click', send);
     btns();
     return {
-      show(f) {   // f.url (대화 사진처럼 따로 받은 주소) 이 있으면 그것, 없으면 fil_ 조각 · f.label = 보낼 이름
+      show(f, keep) {   // f.url (대화 사진처럼 따로 받은 주소) 이 있으면 그것, 없으면 fil_ 조각 · f.label = 보낼 이름
         if (cur === f.id) return;
+        const r0 = rect(); keepV = keep && w && h && !img.hidden && zoomed() ? { dw: w * s, u: (r0.width / 2 - x) / (w * s), v: (r0.height / 2 - y) / (h * s) } : null;
         end(false);
         cur = f.id; curF = f; img.dataset.k = f.id; img.hidden = true; img.removeAttribute('src'); w = f.w || 0; h = f.h || 0; msg.textContent = '불러오는 중…'; g = null; pg = null; lock = false; pts.clear(); sched(); btns();
         (f.url ? Promise.resolve(f.url) : pageUrl(f)).then((u) => { if (cur !== f.id) return; if (u) img.src = u; else msg.textContent = '그림을 못 불러왔어'; }, () => { if (cur === f.id) msg.textContent = '그림을 못 불러왔어'; });
