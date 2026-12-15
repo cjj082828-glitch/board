@@ -806,7 +806,8 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   // 엣지 일일업무 글 : 총괄이 그날 16:30에 써서 올린 글 = days_<날짜>의 edge (board.py edge), 올린 시각 edgeAt (사용자 12/9 판 "저런식 말고 너가 직접 써서 그날 4시30분에 올려줘야할거같은데")
   // 사용자가 고친 글은 chk_<날짜>의 edge { text, base }에 저장 (base = 고칠 때의 총괄 글, 그 뒤 총괄 글이 바뀌면 알림)
   function edgeBase() { return dayDoc && typeof dayDoc.edge === 'string' ? dayDoc.edge.replace(/\s+$/, '') : ''; }
-  function growEdge() { const x = $('edgeText'); x.style.height = 'auto'; x.style.height = Math.min(Math.max(x.scrollHeight + 2, 84), 360) + 'px'; }
+  // 엣지 상자는 줄 수만큼 끝까지 늘어남, 최대 높이 없음 · 안 보일 땐(폭 0) 안 재고 보일 때 ResizeObserver가 다시 맞춤 (사용자 12-15 판 "저거 한줄 늘어날수록 아래로 늘려서 한눈에 보이게 해줘")
+  function growEdge() { const x = $('edgeText'); if (!x || !x.offsetWidth) return; const y = window.scrollY; x.style.height = 'auto'; x.style.height = Math.max(x.scrollHeight + 2, 84) + 'px'; if (window.scrollY !== y) window.scrollTo(window.scrollX, y); }
   function renderEdge() {
     const ta = $('edgeText'); if (!ta || !dayDoc) return;
     if (!$('edgeCp')) { const b = copyBtn(() => $('edgeText').value); b.id = 'edgeCp'; $('edgeH').append(b); }
@@ -2464,6 +2465,8 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     $('logout').addEventListener('click', logout);
     $('tabDay').addEventListener('click', () => setTab('day'));
     $('edgeText').addEventListener('input', growEdge);
+    if (window.ResizeObserver) { let edgeW = 0; new ResizeObserver(() => { const w = $('edgeText').offsetWidth; if (!w) { edgeW = 0; return; } if (w !== edgeW) { edgeW = w; growEdge(); } }).observe($('edgeText')); }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(growEdge);
     $('edgeText').addEventListener('blur', saveEdge);
     $('edgeFill').addEventListener('click', () => { if (!checks.edge) return; delete checks.edge; pushChecks(); renderEdge(); });
     $('tabRep').addEventListener('click', () => { if (document.body.dataset.tab === 'rep' && repOpen) { closeReport(); toTop(); } else setTab('rep'); });   // 보고서 보다가 '보고서' 한 번 더 누르면 목록으로 (사용자 10/29 "자료를 한 번 더 누르면 목록으로 가던가")
