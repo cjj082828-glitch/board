@@ -878,7 +878,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (ix && (arr(ix.files).length || ix.copy)) {
       const side = el('div', 'ix');
       for (const f of arr(ix.files)) side.append(attFile(f));
-      if (typeof ix.copy === 'string' && ix.copy) { const b = copyBtn(ix.copy); b.title = '본문만 복사'; side.append(b); }
+      if (typeof ix.copy === 'string' && ix.copy) { const b = copyBtn(ix.copy, typeof ix.html === 'string' ? ix.html : ''); b.title = '본문만 복사'; side.append(b); }
       row.classList.add('has-ix'); row.append(side);
     }
     li.append(row);
@@ -1019,7 +1019,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   function closeDock() { $('dockPanel').hidden = true; }
   function growChat() { const x = $('chatText'); x.style.height = 'auto'; x.style.height = Math.min(Math.max(x.scrollHeight, 42), 140) + 'px'; x.style.overflowY = x.scrollHeight > 140 ? 'auto' : 'hidden'; }
   // 글 복사 : 화면 줄바꿈(pre-wrap)은 메일 편집기에 붙이면 일부가 띄어쓰기로 바뀜 → 줄바꿈을 <br>로 넣어 복사, ** 표시는 뺌 (사용자 11/4 "복사 붙여넣기 하니 줄바꿈 없이 들어가냐", "방법 없나")
-  function copyBtn(text) {
+  function copyBtn(text, html0) {   // html0 = 붙일 꼴을 미리 만든 html (할 일 줄 docx 복사 글, 12-16)
     const b = el('button', 'cp', '복사'); b.type = 'button';
     b.addEventListener('click', async (e) => {
       e.stopPropagation();
@@ -1053,7 +1053,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
         shut();
         return out.replace(/^<(\w+)/, '<$1 data-mb-copy="1"');
       };
-      const html = isMail ? mailHtml() : '<div>' + lines.map(esc).join('<br>') + '</div>';
+      const html = html0 || (isMail ? mailHtml() : '<div>' + lines.map(esc).join('<br>') + '</div>');
       let ok = false;
       try {
         await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([t], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]);
