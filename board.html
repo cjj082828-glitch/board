@@ -385,6 +385,10 @@ h3.s-title{padding-left:12px;border-left:4px solid var(--sc)}
 .item.ok .t{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
 .item.ng .jd.ng{color:var(--red)}
 
+.ix{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 1 250px;min-width:0}
+.ix .att-file{max-width:100%;margin:0}
+.ix .cp{height:30px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+@media (max-width:640px){.row.has-ix{flex-wrap:wrap}.row.has-ix .ix{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding-left:32px}}
 .memo-in{width:100%;height:32px;margin-top:4px;padding:0 10px;border:1px solid transparent;border-radius:var(--r-ctl);background:var(--sunken);font-size:14.5px;color:var(--ink)}
 .memo-in:hover{border-color:var(--line)}
 .memo-in:focus{border-color:var(--accent);background:var(--surface);outline:none}
@@ -748,6 +752,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
 
   let dates = [], dayDoc = null, viewDate = null;
   let checks = { done: {}, notes: {}, result: {} }, chatMsgs = [], cnotes = {};
+  let itemx = {};   // 할 일 줄 오른쪽 파일 · 복사 글 = itemx 문서 {map: {항목id: {files, copy}}} (board.py item-file · item-copy, 사용자 12-16 판 "저 단계에 우측이나 뭐 그런곳에 파일을 넣어놓던가 해줄래")
   let pastMsgs = []; const pastLoaded = new Set();   // 지난 날 대화 (사용자 11/10 "그냥 계속 누적되게 못하나 대화창") — 저장은 그대로 날짜마다 chat_<날짜>
   let tbmDate = nextWorkday(kstToday()), tbmDirty = false, tbmDoc = null;
   let statusAt = 0, waitingSince = 0, doing = null, typingEl = null;   // doing = PC 훅이 올린 지금 하는 일 {at, text} (사용자 11/16 "확인중... 만 떠잇지말고 좀더 정확히 뭐하고있는지")
@@ -868,7 +873,15 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (it.note) body.append(noteEl(it.note));
     if (id) body.append(memoLine(id));
     if (id && cnotes[id]) { const c = el('div', 'cl'); c.append(el('span', 'memo-k', '답'), el('span', null, cnotes[id])); body.append(c); }
-    row.append(box, body); li.append(row);
+    row.append(box, body);
+    const ix = id ? itemx[id] : null;
+    if (ix && (arr(ix.files).length || ix.copy)) {
+      const side = el('div', 'ix');
+      for (const f of arr(ix.files)) side.append(attFile(f));
+      if (typeof ix.copy === 'string' && ix.copy) { const b = copyBtn(ix.copy); b.title = '본문만 복사'; side.append(b); }
+      row.classList.add('has-ix'); row.append(side);
+    }
+    li.append(row);
     return li;
   }
   function memoLine(id) {
@@ -2503,6 +2516,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     $('slide').addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) { slideAt += dx < 0 ? 1 : -1; renderDeck(); } else if (e.button === 0) backToList(); });   // 옆으로 밀면 장 넘김, 톡 누르면 목록으로
     $('slides').addEventListener('click', backToList);   // 쭉 보기 : 아무 장이나 누르면 목록으로
     subs.repIndex = sub('rep_index', (v) => { repIndex = arr(v && v.list); repCounts(); if (['rep', 'pow'].includes(document.body.dataset.tab) && !repOpen) renderReports(); });   // 보고서 숫자 = 일반만, 전력관리 숫자 = reg 있는 것 (11/20)
+    subs.itemx = sub('itemx', (v) => { itemx = (v && v.map) || {}; renderTasks(); });
     subs.files = sub('files', (v) => { fileIdx = arr(v && v.list); $('fileCount').hidden = !fileIdx.length; $('fileCount').textContent = fileIdx.length; if (document.body.dataset.tab === 'file') renderFiles(); });
     // 12/11 보기 탭 : 올린 날 목록 · 오늘 것 구독 (새 그림 = 탭에 '새'), 버튼 · 키
     subs.seeIndex = sub('see_index', (v) => { seeDates = arr(v && v.dates).filter(isDate).sort().reverse(); if (document.body.dataset.tab === 'see') renderSee(); });
