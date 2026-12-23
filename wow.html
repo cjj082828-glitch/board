@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>와우 판</title>
+<!-- 폰 크롬 '홈 화면에 추가'로 앱처럼 (PWA) : wow-manifest.json · wow-sw.js(범위 wow.html 하나) · wow-icon-192/512.png 를 같은 폴더에 같이 둠 -->
+<link rel="manifest" href="wow-manifest.json">
+<meta name="theme-color" content="#24282E">
+<link rel="icon" href="wow-icon-192.png">
+<link rel="apple-touch-icon" href="wow-icon-192.png">
+<!-- 와우 소식 판 : make_slides.py 쪽 그림 + PPT → wow_board.py put → 여기 목록 (로그인 없는 공개 판) -->
+<style>
+:root{color-scheme:dark;--bg:#24282E;--card:#31363F;--line:#535C69;--ink:#E8EAED;--mut:#A3AAB5;--gold:#E0B25A;--gold2:#C8963E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 40px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}
+.brand{font-weight:800;font-size:18px;color:var(--gold);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:14px}
+.btn:hover{border-color:var(--gold2)}
+.btn.on{background:var(--gold2);border-color:var(--gold2);color:#1C2230;font-weight:700}
+.btn:disabled{opacity:.5;cursor:default}
+#state{margin:40px auto;text-align:center;color:var(--mut)}
+/* 목록 */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:16px}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.card:hover{border-color:var(--gold2)}
+.card .d{font-size:13px;color:var(--gold);font-weight:700}
+.card .t{font-size:17px;font-weight:800}
+.card .s{font-size:13px;color:var(--mut);line-height:1.5}
+.card .n{font-size:12px;color:var(--mut);align-self:flex-end}
+.card.new{border-color:var(--gold2)}
+.empty{color:var(--mut);margin-top:30px;text-align:center}
+/* 보기 */
+.deckbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.deckbar .ttl{flex:1;min-width:160px;font-weight:800;font-size:16px}
+.deckbar .ttl small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px 12px;font-size:13px;color:var(--ink)}
+.chip.on{background:var(--gold2);border-color:var(--gold2);color:#1C2230;font-weight:700}
+.chip small{color:var(--mut);margin-left:4px}.chip.on small{color:#3A3020}
+.slides{display:flex;flex-direction:column;gap:14px}
+.sl{position:relative;width:100%;aspect-ratio:16/9;background:#fff;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.sl img{display:block;width:100%;height:100%;object-fit:contain}
+.sl .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8A919C;font-size:14px}
+.one{position:relative}
+.nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}
+.nav .pg{min-width:70px;text-align:center;color:var(--mut);font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:14px;z-index:20}
+/* 확대 보기 (2026-11-25) */
+.sl img{cursor:zoom-in}
+#zv{position:fixed;inset:0;z-index:30;background:#000;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+#zvImg{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;-webkit-user-drag:none}
+#zvClose{position:absolute;top:10px;right:10px;z-index:2;background:rgba(49,54,63,.92)}
+#zvHint{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--mut);font-size:13px;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="top" id="topbar" hidden><div class="wrap">
+  <div class="brand">와우 포에버 정보 · 판</div>
+</div></div>
+<div id="state">불러오는 중…</div>
+<div class="wrap">
+  <div id="listView" hidden><div class="list" id="list"></div></div>
+  <div id="deckView" hidden>
+    <div class="deckbar">
+      <button class="btn" id="back" type="button">‹ 목록</button>
+      <div class="ttl" id="deckTitle"></div>
+      <button class="btn" id="modeScroll" type="button">쭉 보기</button>
+      <button class="btn" id="modeOne" type="button">한 장씩</button>
+      <button class="btn" id="ppt" type="button">PPT 받기</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="slides" id="slides"></div>
+    <div id="oneBox" hidden>
+      <div class="one" id="one"></div>
+      <div class="nav"><button class="btn" id="prev" type="button">‹ 이전</button><span class="pg" id="pg"></span><button class="btn" id="next" type="button">다음 ›</button></div>
+    </div>
+  </div>
+</div>
+<div id="toast" hidden></div>
+<div id="zv" hidden><img id="zvImg" alt="확대 보기"><button class="btn" id="zvClose" type="button">✕ 닫기</button><div id="zvHint">두 손가락으로 벌리거나 두 번 눌러 확대 · 끌어서 옮기기</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(() => {
+  // 파이어베이스
+  const FB = {"apiKey": "AIzaSyD-D7JrKxQybk1ts3UPUEM-DY9S0v9Py-w", "authDomain": "automatic-becf5.firebaseapp.com", "projectId": "automatic-becf5", "storageBucket": "automatic-becf5.firebasestorage.app", "messagingSenderId": "610761387610", "appId": "1:610761387610:web:836eae72f3fec1eb09f263"};
+  const $ = (id) => document.getElementById(id);
+  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  const dlabel = (s) => { const [y, m, d] = String(s).split('-').map(Number); if (!d) return ''; return m + '월 ' + d + '일 (' + DOW[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] + ')'; };
+  const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  let toastT = 0;
+  const toast = (m) => { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3200); };
+  const showState = (m) => { $('state').textContent = m; $('state').hidden = !m; };
+
+  // 키 : wow_board.py 와 같은 값 (로그인 없음)
+  const te = new TextEncoder(), td = new TextDecoder();
+  const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const hex = (u8) => Array.from(u8, (b) => b.toString(16).padStart(2, '0')).join('');
+  const sha = async (t) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(t))));
+  const WSECRET = '8c325f64bc736505fd767b89412dbe2ce42d1863d30ee7e1b16237ff2873afb1';
+  let KEY = null, PFX = '', fs = null;
+  async function keysOf(ws) {
+    const pfx = 'wb_' + (await sha(ws)).slice(0, 16) + '_';
+    const base = await crypto.subtle.importKey('raw', te.encode(ws), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: te.encode('wow-board-v1'), iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return { pfx, key };
+  }
+  async function decWith(key, s) { const u = fromB64(s); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, key, u.subarray(12))); }
+  async function dec(s) { try { return JSON.parse(td.decode(await decWith(KEY, s))); } catch (e) { return undefined; } }
+  const ref = (name) => fs.collection('ppld').doc(PFX + name);
+  function sub(name, cb) {
+    return ref(name).onSnapshot(async (s) => { const d = s.exists ? s.data() : null; cb(d && typeof d.v === 'string' ? await dec(d.v) : null, !!d); },
+      () => cb(null, false));
+  }
+  async function fileBlob(f) {   // fil_<id>_<번호> 조각 모아 하나로 (쪽 그림·PPT)
+    const parts = [];
+    for (let i = 0; i < (f.n || 1); i++) {
+      const s = await ref('fil_' + f.id + '_' + i).get(); const d = s.exists ? s.data() : null;
+      if (!d || typeof d.v !== 'string') throw new Error('missing');
+      parts.push(await decWith(KEY, d.v));
+    }
+    return new Blob(parts, { type: f.type || 'application/octet-stream' });
+  }
+  const urls = new Map();
+  const pageUrl = (f) => { if (!urls.has(f.id)) urls.set(f.id, fileBlob(f).then((b) => URL.createObjectURL(b)).catch(() => { urls.delete(f.id); return ''; })); return urls.get(f.id); };
+
+  // 목록 · 보기
+  let list = [], open = null, doc = null, mode = 'scroll', at = 0, unsub = null, cat = '전체';   // cat : 카테고리 골라 보기 (2026-11-14)
+  try { mode = localStorage.getItem('wb_mode') === 'one' ? 'one' : 'scroll'; } catch (e) {}
+  function renderList() {
+    $('deckView').hidden = true; $('listView').hidden = false;
+    const box = $('list'); box.replaceChildren();
+    if (!list.length) { box.append(el('p', 'empty', '아직 올린 보고가 없어. 매일 11시 정보 수집이 끝나면 여기에 올라와.')); return; }
+    for (const r of list) {
+      const b = el('button', 'card' + (r.date === kstToday() ? ' new' : '')); b.type = 'button';
+      b.append(el('span', 'd', dlabel(r.date) + (r.date === kstToday() ? ' · 오늘' : '')), el('span', 't', r.title || ''));
+      if (r.sub) b.append(el('span', 's', r.sub));
+      if (r.slides) b.append(el('span', 'n', r.slides + '장'));
+      b.addEventListener('click', () => openReport(r.id));
+      box.append(b);
+    }
+  }
+  function openReport(id) {
+    open = id; doc = null; at = 0; cat = '전체';
+    if (unsub) unsub();
+    unsub = sub('rep_' + id, (v) => { if (open !== id) return; doc = v || null; renderDeck(); });
+    renderDeck(); scrollTo(0, 0);
+  }
+  function closeReport() { const id = open; open = null; doc = null; if (unsub) { unsub(); unsub = null; } renderList(); const c = id && [...$('list').children].find((x) => x.dataset && x.dataset.id === id); if (c) c.scrollIntoView({ block: 'center' }); }
+  function slideNode(s, i, n) {
+    const box = el('div', 'sl'), ld = el('div', 'ld', '불러오는 중… ' + (i + 1) + ' / ' + n), im = el('img');
+    im.alt = (i + 1) + '장'; box.append(ld, im);
+    im.addEventListener('click', () => { if (Date.now() - swipedAt > 400) zvOpen(im.src); });   // 누르면 확대 보기 (2026-11-25)
+    if (s && s.img) pageUrl(s.img).then((u) => { if (u) { im.src = u; ld.remove(); } else ld.textContent = '못 불러왔어 · 새로고침해 줘'; });
+    return box;
+  }
+  // 카테고리 골라 보기 : 장마다 cat (wow_board.py), 위 단추로 거름
+  function renderChips() {
+    const cats = arr(doc && doc.cats).filter((c) => c && c !== '표지'), box = $('chips');
+    box.hidden = !cats.length; box.replaceChildren();
+    const all = arr(doc && doc.slides);
+    for (const c of ['전체', ...cats]) {
+      const b = el('button', 'chip' + (c === cat ? ' on' : ''), c); b.type = 'button';
+      b.append(el('small', null, String(c === '전체' ? all.length : all.filter((s) => s && s.cat === c).length)));
+      b.addEventListener('click', () => { cat = c; at = 0; renderDeck(); scrollTo(0, 0); });
+      box.append(b);
+    }
+  }
+  function renderDeck() {
+    $('listView').hidden = true; $('deckView').hidden = false;
+    if (doc && cat !== '전체' && !arr(doc.cats).includes(cat)) cat = '전체';
+    renderChips();
+    const sl = arr(doc && doc.slides).filter((s) => cat === '전체' || (s && s.cat === cat)), n = sl.length;
+    $('deckTitle').replaceChildren(document.createTextNode(doc ? (doc.title || '') : '불러오는 중…'), el('small', null, doc ? dlabel(doc.date) + (n ? ' · ' + n + '장 · 장을 누르면 확대' : '') : ''));
+    $('ppt').hidden = !arr(doc && doc.files).length;
+    $('modeScroll').classList.toggle('on', mode === 'scroll'); $('modeOne').classList.toggle('on', mode === 'one');
+    $('slides').hidden = mode !== 'scroll'; $('oneBox').hidden = mode !== 'one';
+    if (mode === 'scroll') { $('slides').replaceChildren(...sl.map((s, i) => slideNode(s, i, n))); return; }
+    at = Math.max(0, Math.min(at, n - 1));
+    $('one').replaceChildren(...(n ? [slideNode(sl[at], at, n)] : []));
+    $('pg').textContent = n ? (at + 1) + ' / ' + n : '';
+    $('prev').disabled = at <= 0; $('next').disabled = at >= n - 1;
+    if (n) for (const j of [at - 1, at + 1]) if (sl[j] && sl[j].img) pageUrl(sl[j].img);   // 옆 장 미리 받기
+  }
+  const go = (d) => { if (mode !== 'one' || !doc) return; at += d; renderDeck(); };
+
+  // 폰 앱(웹뷰)은 손가락 확대가 꺼져 있어서
+  // 판 안에 확대 보기를 따로 둠 — 장을 누르면 전체 화면, 두 손가락 벌리기 · 두 번 누르기 · 끌기 · 마우스 휠. 뒤로 가기·✕·Esc로 닫음.
+  let swipedAt = 0;
+  const zv = { s: 1, x: 0, y: 0, base: 1, w: 1600, h: 900, pts: new Map(), prev: null, tap: null, lastTap: null };
+  const zvOn = () => !$('zv').hidden;
+  function zvApply() {
+    const W = innerWidth, H = innerHeight, w = zv.w * zv.s, h = zv.h * zv.s;
+    zv.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, zv.x));
+    zv.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, zv.y));
+    $('zvImg').style.transform = 'translate(' + zv.x + 'px,' + zv.y + 'px) scale(' + zv.s + ')';
+  }
+  function zvFit() { const im = $('zvImg'); zv.w = im.naturalWidth || 1600; zv.h = im.naturalHeight || 900; zv.base = Math.min(innerWidth / zv.w, innerHeight / zv.h); zv.s = zv.base; zvApply(); }
+  function zvZoomAt(cx, cy, ns) { ns = Math.max(zv.base, Math.min(zv.base * 6, ns)); const k = ns / zv.s; zv.x = cx - (cx - zv.x) * k; zv.y = cy - (cy - zv.y) * k; zv.s = ns; zvApply(); }
+  function zvOpen(src) {
+    if (!src) return; const im = $('zvImg');
+    im.onload = zvFit; im.src = src; $('zv').hidden = false; if (im.complete) zvFit();
+    try { history.pushState({ zv: 1 }, ''); } catch (e) {}
+  }
+  function zvClose(fromPop) {
+    if (!zvOn()) return; $('zv').hidden = true; zv.pts.clear(); zv.prev = null;
+    if (!fromPop && history.state && history.state.zv) history.back();
+  }
+  function zvG() {   // 지금 손가락들 : 2개면 거리·가운데, 1개면 위치
+    const p = [...zv.pts.values()];
+    if (p.length >= 2) return { n: 2, d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), mx: (p[0].x + p[1].x) / 2, my: (p[0].y + p[1].y) / 2 };
+    if (p.length === 1) return { n: 1, d: 0, mx: p[0].x, my: p[0].y };
+    return null;
+  }
+  function zvInit() {
+    const Z = $('zv');
+    $('zvClose').addEventListener('click', () => zvClose(false));
+    Z.addEventListener('pointerdown', (e) => {
+      if (e.target.id === 'zvClose') return;
+      try { Z.setPointerCapture(e.pointerId); } catch (x) {}
+      zv.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); zv.prev = zvG();
+      zv.tap = zv.pts.size === 1 ? { x: e.clientX, y: e.clientY, t: Date.now() } : null;
+    });
+    Z.addEventListener('pointermove', (e) => {
+      if (!zv.pts.has(e.pointerId)) return;
+      zv.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const c = zvG(), p = zv.prev;
+      if (p && c && p.n === c.n) {
+        if (c.n === 2 && p.d > 0) zvZoomAt(c.mx, c.my, zv.s * c.d / p.d);
+        zv.x += c.mx - p.mx; zv.y += c.my - p.my; zvApply();
+      }
+      zv.prev = c;
+      if (zv.tap && Math.hypot(e.clientX - zv.tap.x, e.clientY - zv.tap.y) > 10) zv.tap = null;
+    });
+    const up = (e) => {
+      if (!zv.pts.has(e.pointerId)) return;
+      zv.pts.delete(e.pointerId); zv.prev = zvG();
+      const t = zv.tap; zv.tap = null;
+      if (e.type !== 'pointerup' || !t || zv.pts.size || Date.now() - t.t > 300) return;
+      const l = zv.lastTap;
+      if (l && Date.now() - l.t < 350 && Math.hypot(t.x - l.x, t.y - l.y) < 40) {   // 두 번 누르기 : 확대 ↔ 원래대로
+        zv.lastTap = null;
+        if (zv.s > zv.base * 1.05) zvFit(); else zvZoomAt(t.x, t.y, zv.base * 2.5);
+      } else zv.lastTap = { x: t.x, y: t.y, t: Date.now() };
+    };
+    Z.addEventListener('pointerup', up); Z.addEventListener('pointercancel', up);
+    Z.addEventListener('wheel', (e) => { e.preventDefault(); zvZoomAt(e.clientX, e.clientY, zv.s * (e.deltaY < 0 ? 1.2 : 1 / 1.2)); }, { passive: false });
+    addEventListener('resize', () => { if (zvOn()) zvFit(); });
+    addEventListener('popstate', () => zvClose(true));
+  }
+  async function savePpt() {
+    const f = arr(doc && doc.files)[0], b = $('ppt'); if (!f || b.disabled) return;
+    b.disabled = true; b.textContent = '받는 중…';
+    try { const u = URL.createObjectURL(await fileBlob(f)); const a = el('a'); a.href = u; a.download = f.name || '와우 포에버 정보.pptx'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+    catch (e) { toast('PPT를 못 받았어 · 다시 해 줘'); }
+    b.disabled = false; b.textContent = 'PPT 받기';
+  }
+
+  // 앱(2026-11-19) : 서비스 워커 범위를 wow.html 하나로 — 같은 저장소의 다른 판은 안 건드림
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('wow-sw.js', { scope: './wow.html' }).catch(() => {});
+
+  (async () => {
+    if (!window.crypto || !crypto.subtle) { showState('이 브라우저는 암호화를 지원하지 않아. 크롬·엣지 최신 버전으로 열어줘.'); return; }
+    try {
+      // 앱(2026-11-19) : 오프라인 저장 켬 → 인터넷 없으면 마지막으로 본 판. 앱 이름 'wow' = 같은 주소의 다른 판과 저장 칸(IndexedDB)을 따로 씀
+      fs = firebase.initializeApp(FB, 'wow').firestore(); fs.settings({ experimentalAutoDetectLongPolling: true, merge: true });
+      try { await fs.enablePersistence({ synchronizeTabs: true }); } catch (e) {}
+      ({ pfx: PFX, key: KEY } = await keysOf(WSECRET));
+    } catch (e) { showState('연결 준비에 실패했어. 새로고침해 줘.'); return; }
+    $('topbar').hidden = false; showState('');
+    $('back').addEventListener('click', closeReport);
+    $('modeScroll').addEventListener('click', () => { mode = 'scroll'; try { localStorage.setItem('wb_mode', mode); } catch (e) {} renderDeck(); });
+    $('modeOne').addEventListener('click', () => { mode = 'one'; try { localStorage.setItem('wb_mode', mode); } catch (e) {} renderDeck(); });
+    $('ppt').addEventListener('click', savePpt);
+    $('prev').addEventListener('click', () => go(-1)); $('next').addEventListener('click', () => go(1));
+    zvInit();
+    document.addEventListener('keydown', (e) => { if (zvOn()) { if (e.key === 'Escape') zvClose(false); return; } if (!open) return; if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); else if (e.key === 'Escape') closeReport(); });
+    let sx = null;
+    $('one').addEventListener('pointerdown', (e) => { sx = e.clientX; });
+    $('one').addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) { swipedAt = Date.now(); go(dx < 0 ? 1 : -1); } });   // 옆으로 밀면 장 넘김
+    sub('rep_index', (v, exists) => {
+      if (exists && v === undefined) { showState('판 열쇠가 안 맞아. 와우 세션에 말해 줘.'); return; }
+      list = arr(v && v.list);
+      if (!open) renderList();
+    });
+  })();
+})();
+</script>
+</body>
+</html>
