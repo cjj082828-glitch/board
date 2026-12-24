@@ -3616,8 +3616,8 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   };
   const pose = () => { const l = W < 440 ? 8 : W * .355 + 12, hw = Math.min((W - l - 20) / 2, H * .45); return { l, hw, cx: (l + W - 20) / 2, cy: Math.max(H * .26, hw * FLAT + 34) }; };
   const aim = (jump) => {
-    if (!view) return; const c = cam0(), k = Math.min(1, W * (W < 440 ? .12 : view.sim ? .115 : .16) / ED / c.r), all = Z[N] + DB; rr.t = c.r * k; uu.t = c.u * k * all / (all + GAP); xx.t = W * (W < 440 ? .16 : view.sim ? .24 : .19);
-    const lo = .34 * 32 * rr.t + .94 * (DB + 5 + GAP / 2) * uu.t, tall = lo + .94 * (Z[N] + GAP / 2) * uu.t; yy.t = H - 24 - lo - Math.max(0, H - 48 - tall) * .35;
+    if (!view) return; const c = cam0(), k = Math.min(1, W * (W < 440 ? .12 : view.sim ? .105 : .13) / ED / c.r), all = Z[N] + DB; rr.t = c.r * k; uu.t = c.u * all / (all + GAP); xx.t = W * (W < 440 ? .16 : view.sim ? .24 : .19);
+    const lo = .34 * 32 * rr.t + .94 * (DB + 5 + GAP / 2) * uu.t, tall = lo + .94 * (Z[N] + GAP / 2 + 3) * uu.t; if (tall > H - 36) uu.t *= (H - 36) / tall; yy.t = H - 14 - .34 * 32 * rr.t - .94 * (DB + 5 + GAP / 2) * uu.t;
     if (jump) for (const s of [uu, yy, rr, xx]) { s.x = s.t; s.v = 0; }
   };
   const cam = () => {
