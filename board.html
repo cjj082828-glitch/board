@@ -3123,7 +3123,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   .holo-say li{padding-left:12px;border-left:2px solid rgba(110,215,255,.4)}.holo-say li.must{border-color:#FF7042}.holo-say li.done{opacity:.5}.holo-say li.more{border-color:transparent;color:#9DB9C6}
   .holo-say li button{all:unset;cursor:pointer;pointer-events:auto}.holo-say li button:hover,.holo-say li button:focus-visible{color:#7FE3FF}
   .holo-n{display:flex;flex-wrap:wrap;gap:4px 26px;font-size:15px;color:#BFE9F7}.holo-n b{display:block;font-size:30px;line-height:1.1;font-weight:700}
-  .holo-say small{font-size:13.5px;color:#9DB9C6}
+  .holo-open{align-self:flex-start;pointer-events:auto;cursor:pointer;margin-top:2px;padding:8px 16px;border:1px solid rgba(110,215,255,.7);border-radius:8px;background:rgba(90,205,255,.14);color:#DDF6FF;font:inherit;font-size:15px;font-weight:700}.holo-open:hover,.holo-open:focus-visible{background:rgba(90,205,255,.3);outline:0}
   .item.holo-on{border-color:#7FE3FF!important;box-shadow:0 0 0 1px rgba(127,227,255,.55),0 0 22px -2px rgba(90,205,255,.5),0 4px 0 var(--edge)!important}
   @keyframes holo-in{from{opacity:0}}
 }
@@ -3600,29 +3600,29 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
 })();
 (() => {
   const I = window.__입체, { O, E, Z, N, B, HB, ED, YAW } = I.모양, { clamp, spring, step, turn, ext, SLOW, LAG } = I.도구;
-  const A = N + B, M = O.length, DB = B * HB, GAP = 15, FLAT = .6, PI2 = Math.PI * 2, $ = (s) => document.querySelector(s), wide = matchMedia('(min-width:880px)');
+  const A = N + B, M = O.length, DB = B * HB, GAP = 9, FLAT = .6, PI2 = Math.PI * 2, $ = (s) => document.querySelector(s), wide = matchMedia('(min-width:880px)');
   const SKY = '110,215,255', HOT = '255,112,66', mix = (a, b, t) => a + (b - a) * t, fno = (f) => (f < 0 ? 'B' + -f : f) + 'F', rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join();
   const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
   const el = mk('div', 'holo'), bg = mk('canvas'), cv = mk('canvas', 'holo-cv'), tagBox = mk('div', 'holo-tags'), say = mk('div', 'holo-say'), gx = bg.getContext('2d'), cx = cv.getContext('2d'), blur = [2, 4, 12].map((k) => { const c = mk('canvas'); return { k, c, x: c.getContext('2d') }; });
   bg.setAttribute('aria-hidden', 'true'); cv.setAttribute('aria-hidden', 'true'); el.append(bg, cv, tagBox, say);
 
   let W = 0, H = 0, raf = 0, last = 0, born = 0, shown = 0, ringAt = 0, spin = 0, moved = 0, inside = false, view = null, pin = false, hov = -1, want = '', timer = 0, tags = [], plans = null, sim = null, drag = null, swung = false, home = YAW, was = '', G = null, P = null, drawAt = 0;
-  const fl = Array.from({ length: A }, () => ({ s: spring(0), h: spring(0), on: spring(0) })), yaw = { x: YAW, v: 0, t: YAW }, ez = spring(0), out = spring(0), uu = spring(1), yy = spring(0), amb = spring(0), mg = { m: 1, x: 0, y: 0 }, mt = { m: 1, x: 0, y: 0 };
+  const fl = Array.from({ length: A }, () => ({ s: spring(0), h: spring(0), on: spring(0) })), yaw = { x: YAW, v: 0, t: YAW }, ez = spring(0), out = spring(0), uu = spring(1), yy = spring(0), rr = spring(1), xx = spring(0), amb = spring(0), mg = { m: 1, x: 0, y: 0 }, mt = { m: 1, x: 0, y: 0 };
   const zlo = (i) => { const k = N - i - 1; return k < 0 ? k * HB : Z[k]; }, zhi = (i) => { const k = N - i; return k < 0 ? k * HB : Z[k]; }, ix = (f) => (f > 0 ? N - f : N - 1 - f), no = (i) => (i < N ? N - i : N - 1 - i);
 
   const cam0 = () => {
     const S = .3, C = .954, tall = (k) => C * (Z[N] + DB + 5) + S * k * (ED + 45), k = clamp(W * .2 / (ED * (H - 44) / tall(1.5)), .8, 1.62), u = (H - 44) / tall(k);
     return { cx: W / 2, r: u * k, u, S, y0: H - 20 - S * 45 * u * k - C * (DB + 5) * u, ring: 1 };
   };
-  const pose = () => { const l = W < 440 ? 8 : W * .335 + 12, hw = Math.min((W - l - 20) / 2, H * .45); return { l, hw, cx: (l + W - 20) / 2, cy: Math.max(H * .26, hw * FLAT + 34) }; };
+  const pose = () => { const l = W < 440 ? 8 : W * .355 + 12, hw = Math.min((W - l - 20) / 2, H * .45); return { l, hw, cx: (l + W - 20) / 2, cy: Math.max(H * .26, hw * FLAT + 34) }; };
   const aim = (jump) => {
-    if (!view) return; const c = cam0(), r = Math.min(c.r, W * .1 / ED), i = ix(view.main), z = (zlo(i) + zhi(i)) / 2;
-    if (view.sim) { uu.t = c.u * .88; yy.t = H - 30 - .34 * 32 * r - .94 * (DB + 5 + GAP / 2) * uu.t; } else { uu.t = c.u * 1.3; yy.t = H * (.7 - .34 * (z + DB) / (Z[N] + DB)) + z * uu.t * .94; }
-    if (jump) for (const s of [uu, yy]) { s.x = s.t; s.v = 0; }
+    if (!view) return; const c = cam0(), k = Math.min(1, W * (W < 440 ? .12 : view.sim ? .115 : .16) / ED / c.r), all = Z[N] + DB; rr.t = c.r * k; uu.t = c.u * k * all / (all + GAP); xx.t = W * (W < 440 ? .16 : view.sim ? .24 : .19);
+    const lo = .34 * 32 * rr.t + .94 * (DB + 5 + GAP / 2) * uu.t, tall = lo + .94 * (Z[N] + GAP / 2) * uu.t; yy.t = H - 24 - lo - Math.max(0, H - 48 - tall) * .35;
+    if (jump) for (const s of [uu, yy, rr, xx]) { s.x = s.t; s.v = 0; }
   };
   const cam = () => {
     const c = cam0(), t = clamp(ez.x, 0, 1.05), S = mix(c.S, .34, t);
-    return { cx: mix(c.cx, W * (W < 440 ? .2 : .225), t) * mg.m + mg.x, r: mix(c.r, Math.min(c.r, W * .1 / ED), t) * mg.m, u: mix(c.u, uu.x, t) * mg.m, y0: mix(c.y0, yy.x, t) * mg.m + mg.y, S, C: Math.sqrt(1 - S * S), ring: mix(1, .7, t) };
+    return { cx: mix(c.cx, xx.x, t) * mg.m + mg.x, r: mix(c.r, rr.x, t) * mg.m, u: mix(c.u, uu.x, t) * mg.m, y0: mix(c.y0, yy.x, t) * mg.m + mg.y, S, C: Math.sqrt(1 - S * S), ring: mix(1, .7, t) };
   };
 
   const measure = (c) => {
@@ -3710,7 +3710,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
       for (const [k, l] of m) { const left = l.filter((j) => !j.done), one = l.length === 1 && l[0], cont = [...l[0].nm].sort((a, b) => a - b), i = ix(cont[cont.length >> 1]);
         add(k, l, i, left.some((j) => j.must) ? ' must' : left.length ? '' : ' done', k, one ? one.name.replace(/^[^\wㄱ-힣(]+/, '').replace(k + ' ', '').split(/ — | \(/)[0].replace(/^(.{14,}?) · .*/, '$1') : '일 ' + l.length + '개' + (left.length < l.length ? ' · 끝 ' + (l.length - left.length) : ''), () => go(one ? ofJob(one) : ofJobs(l, k), true, true)); }
     } else if (view.sim && sim) sim.bad.forEach((b, i) => { if (!b) return; const a = sim.at(no(i)), w = a.항목.filter((c) => sim.S(c) !== sim.D.상태[0].이름); add('', view.jobs, i, ' bad', fno(no(i)), sim.D.상태.slice(1).map((s) => [s.이름, w.filter((c) => sim.S(c) === s.이름).length]).filter((x) => x[1]).map((x) => x.join('\u00a0')).join(' · '), () => go({ ...view, main: no(i) }, pin)); });
-    tags.sort((a, b) => a.i - b.i); const c = cam0(), room = view ? W * .125 - 13 : W / 2 - ED * c.r - air() - 14; tagBox.style.setProperty('--tw', Math.min(400, room) + 'px'); tagBox.append(...tags.map((t) => t.n)); const end = { l: -1e9, r: -1e9 };
+    tags.sort((a, b) => a.i - b.i); const c = cam0(), room = view ? W * .125 - 14 : W / 2 - ED * c.r - air() - 14; tagBox.style.setProperty('--tw', Math.min(400, room) + 'px'); tagBox.append(...tags.map((t) => t.n)); const end = { l: -1e9, r: -1e9 };
     for (const t of tags) { t.w = t.n.offsetWidth; t.h = t.n.offsetHeight; const y = c.y0 - (zlo(t.i) + zhi(t.i)) / 2 * c.u * .954, s = view ? 'l' : end.r <= end.l ? 'r' : 'l'; t.side = s; end[s] = Math.max(end[s], y - t.h / 2) + t.h + 8; t.n.classList.add(s); }
   };
   const air = () => clamp(W * .05, 14, 66), even = (q) => { const b = []; for (const v of q) { b.push([v, 1]); while (b.length > 1 && b[b.length - 2][0] > b[b.length - 1][0]) { const y = b.pop(), x = b.pop(); b.push([(x[0] * x[1] + y[0] * y[1]) / (x[1] + y[1]), x[1] + y[1]]); } } return b.flatMap(([v, n]) => Array(n).fill(v)); };
@@ -3730,7 +3730,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
     if (view.nm.length > 1 && !view.sim) head.append(mk('i', 'sub', '판 = ' + fno(view.main))); say.append(head); if (one) say.append(mk('strong', '', one.name));
     if (view.sim && sim) { const d = mk('div', 'holo-n'), num = (n, t, c) => { const s = mk('span'); s.append(mk('b', '', n), document.createTextNode(t)); if (c) s.style.color = c; d.append(s); }; num(sim.all.length, sim.D.합계말 || '전체'); for (const s of sim.D.상태) { const n = sim.all.filter((c) => sim.S(c) === s.이름).length; num(n, s.이름, n ? s.색 : ''); } say.append(d); for (const s of sim.D.상태.slice(1).reverse()) for (const c of sim.all) if (sim.S(c) === s.이름) { add(c.이름 + ' ' + s.이름 + (sim.memo(c) ? ' · ' + sim.memo(c) : '')); ul.lastElementChild.style.borderColor = s.색; } }
     if (one) { const l = [...row.querySelectorAll('.how li')].map((n) => n.textContent), n = row.querySelector('.note'); (l.length ? l : n ? [n.textContent] : []).forEach((t) => add(t)); } else [...view.jobs].sort((a, b) => a.done - b.done).forEach((j) => add(j.name, j.done ? 'done' : j.must ? 'must' : '', () => go(ofJob(j), true, true)));
-    if (ul.children.length) say.append(ul); if (view.sim) say.append(mk('small', '', '한 번 더 누르면 층마다 크게 보기')); const y = q.cy + q.hw * FLAT + 30; Object.assign(say.style, { left: q.l + 14 + 'px', width: W - q.l - 40 + 'px', top: y + 'px' });
+    if (ul.children.length) say.append(ul); if (view.sim) { const b = mk('button', 'holo-open', '층마다 크게 보기'); b.type = 'button'; b.addEventListener('click', () => window.__업무그림.open(view.sim)); say.append(b); } const y = q.cy + q.hw * FLAT + 30; Object.assign(say.style, { left: q.l + 14 + 'px', width: W - q.l - 40 + 'px', top: y + 'px' });
     let n = 0; const z = mk('li', 'more'); while (say.offsetHeight > H - y - 14 && ul.children.length > (n ? 2 : 1)) { if (n) z.remove(); ul.lastElementChild.remove(); z.textContent = '외 ' + ++n + '개'; ul.append(z); }
   };
 
@@ -3762,7 +3762,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   };
   const tick = (now) => {
     raf = 0; if (!W) return; if (last && now - last < 11) return wake(); const dt = Math.min((now - (last || now - 16)) / 1000, .033); last = now; let mv = turn(dt, yaw);
-    for (const [s, k, c] of [[ez, 34, 11.4], [out, 44, 12.4], [uu, 40, 12.6], [yy, 40, 12.6]]) if (step(s, dt, k, c)) mv = true; for (const f of fl) { if (step(f.s, dt, 70, 15)) mv = true; if (step(f.h, dt, 160, 25)) mv = true; if (step(f.on, dt, 60, 15)) mv = true; }
+    for (const [s, k, c] of [[ez, 34, 11.4], [out, 44, 12.4], [uu, 40, 12.6], [yy, 40, 12.6], [rr, 40, 12.6], [xx, 40, 12.6]]) if (step(s, dt, k, c)) mv = true; for (const f of fl) { if (step(f.s, dt, 70, 15)) mv = true; if (step(f.h, dt, 160, 25)) mv = true; if (step(f.on, dt, 60, 15)) mv = true; }
     const q = 1 - Math.exp(-dt * 13); if (Math.abs(mt.m - mg.m) + Math.abs(mt.x - mg.x) / 400 + Math.abs(mt.y - mg.y) / 400 > .001) { for (const k of ['m', 'x', 'y']) mg[k] += (mt[k] - mg[k]) * q; mv = true; } else Object.assign(mg, mt);
     if (now - born < 1300 || (view && now - drawAt < 800)) mv = true; amb.t = alive(now) ? 1 : 0; const go = step(amb, dt, 80, 18) || amb.t; spin += dt * clamp(amb.x, 0, 1);
     if (mv) draw(); if (mv || now - ringAt > 30) { ringAt = now; if (G) base(); shown++; } if (mv || go) wake(); else last = 0;
