@@ -3601,7 +3601,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
 (() => {
   const I = window.__입체, { O, E, Z, N, B, HB, ED, YAW } = I.모양, { clamp, spring, step, turn, ext, SLOW, LAG } = I.도구;
   const A = N + B, M = O.length, DB = B * HB, GAP = 9, FLAT = .6, PI2 = Math.PI * 2, $ = (s) => document.querySelector(s), wide = matchMedia('(min-width:880px)');
-  const SKY = '110,215,255', HOT = '255,112,66', mix = (a, b, t) => a + (b - a) * t, fno = (f) => (f < 0 ? 'B' + -f : f) + 'F', rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join();
+  const SKY = '110,215,255', HOT = '255,112,66', DEEP = '168,140,255', LAND = '150,240,190', mix = (a, b, t) => a + (b - a) * t, fno = (f) => (f < 0 ? 'B' + -f : f) + 'F', rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join();
   const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
   const el = mk('div', 'holo'), bg = mk('canvas'), cv = mk('canvas', 'holo-cv'), tagBox = mk('div', 'holo-tags'), say = mk('div', 'holo-say'), gx = bg.getContext('2d'), cx = cv.getContext('2d'), blur = [2, 4, 12].map((k) => { const c = mk('canvas'); return { k, c, x: c.getContext('2d') }; });
   bg.setAttribute('aria-hidden', 'true'); cv.setAttribute('aria-hidden', 'true'); el.append(bg, cv, tagBox, say);
@@ -3616,8 +3616,8 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   };
   const pose = () => { const l = W < 440 ? 8 : W * .355 + 12, hw = Math.min((W - l - 20) / 2, H * .45); return { l, hw, cx: (l + W - 20) / 2, cy: Math.max(H * .26, hw * FLAT + 34) }; };
   const aim = (jump) => {
-    if (!view) return; const c = cam0(), k = Math.min(1, W * (W < 440 ? .12 : view.sim ? .105 : .13) / ED / c.r), all = Z[N] + DB; rr.t = c.r * k; uu.t = c.u * all / (all + GAP); xx.t = W * (W < 440 ? .16 : view.sim ? .24 : .19);
-    const lo = .34 * 32 * rr.t + .94 * (DB + 5 + GAP / 2) * uu.t, tall = lo + .94 * (Z[N] + GAP / 2 + 3) * uu.t; if (tall > H - 36) uu.t *= (H - 36) / tall; yy.t = H - 14 - .34 * 32 * rr.t - .94 * (DB + 5 + GAP / 2) * uu.t;
+    if (!view) return; const c = cam0(), k = Math.min(1, W * (W < 440 ? .12 : view.sim ? .115 : .15) / ED / c.r), all = Z[N] + DB; rr.t = c.r * k; uu.t = c.u * (k + (1 - k) * .42) * all / (all + GAP); xx.t = W * (W < 440 ? .16 : view.sim ? .24 : .19);
+    const lo = .34 * 32 * rr.t + .94 * (DB + 5 + GAP / 2) * uu.t, tall = lo + .94 * (Z[N] + GAP / 2 + 3) * uu.t; if (tall > H - 36) uu.t *= (H - 36) / tall; yy.t = H - 14 - Math.max(0, H - 36 - tall) * .3 - .34 * 32 * rr.t - .94 * (DB + 5 + GAP / 2) * uu.t;
     if (jump) for (const s of [uu, yy, rr, xx]) { s.x = s.t; s.v = 0; }
   };
   const cam = () => {
@@ -3654,7 +3654,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
       }
     }
     const oval = (a, b, z, n = 60, x = 0, y = 0) => Array.from({ length: n + 1 }, (_, i) => at(x + Math.cos(i / n * PI2) * a, y + Math.sin(i / n * PI2) * b, z));
-    { const z = (c.y0 - lo[N - 1]) / (c.u * c.C), a = 1 - .45 * t, g = oval(33 * c.ring, 27 * c.ring, z); cx.beginPath(); g.forEach((v, n) => (n ? cx.lineTo(...v) : cx.moveTo(...v))); cx.fillStyle = `rgba(${SKY},${.07 * a})`; cx.fill(); run(pen(SKY, .7 * a, 1.4), g); run(pen(SKY, .24 * a), oval(34.6 * c.ring, 28.4 * c.ring, z)); }
+    { const z = (c.y0 - lo[N - 1]) / (c.u * c.C), gr = mix(1, view && view.sim ? .92 : 1, t), g = oval(33 * gr, 27 * gr, z); cx.beginPath(); g.forEach((v, n) => (n ? cx.lineTo(...v) : cx.moveTo(...v))); cx.fillStyle = `rgba(${LAND},.13)`; cx.fill(); run(pen(LAND, .95, 2), g); run(pen(LAND, .3), oval(34.6 * gr, 28.4 * gr, z)); G.land = [c.cx - 33 * gr * c.r, c.y0 - z * c.u * c.C]; }
     if (prog >= A - 1) {
       const z = (c.y0 - hi[0]) / (c.u * c.C), a = .75 * (1 - .4 * t), sq = [[-11, -11], [11, -11], [11, 11], [-11, 11], [-11, -11]], p = pen(SKY, a); run(p, sq.map(([x, y]) => at(x, y, z + 1.6))); run(pen(SKY, a * .5), sq.map(([x, y]) => at(x, y, z))); sq.slice(1).forEach(([x, y]) => run(p, [at(x, y, z), at(x, y, z + 1.6)]));
       const w = pen('225,248,255', a, 1.4); run(w, oval(8.4, 8.4, z + 1.6, 36)); for (const [x, y, x2, y2] of [[-2.8, -4, -2.8, 4], [2.8, -4, 2.8, 4], [-2.8, 0, 2.8, 0]]) run(w, [at(x, y, z + 1.6), at(x2, y2, z + 1.6)]);
