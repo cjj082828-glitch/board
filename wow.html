@@ -6,62 +6,64 @@
 <title>와우 판</title>
 <!-- 폰 크롬 '홈 화면에 추가'로 앱처럼 (PWA) : wow-manifest.json · wow-sw.js(범위 wow.html 하나) · wow-icon-192/512.png 를 같은 폴더에 같이 둠 -->
 <link rel="manifest" href="wow-manifest.json">
-<meta name="theme-color" content="#24282E">
+<meta name="theme-color" content="#3a1518">
 <link rel="icon" href="wow-icon-192.png">
 <link rel="apple-touch-icon" href="wow-icon-192.png">
 <!-- 와우 소식 판 : make_slides.py 쪽 그림 + PPT → wow_board.py put → 여기 목록 (로그인 없는 공개 판) -->
 <style>
-:root{color-scheme:dark;--bg:#24282E;--card:#31363F;--line:#535C69;--ink:#E8EAED;--mut:#A3AAB5;--gold:#E0B25A;--gold2:#C8963E}
+:root{color-scheme:dark;--bg:#1c1a1d;--card:#29262a;--raise:#353136;--line:#4b444b;--ink:#f7f2ec;--ink2:#dcd4cb;--mut:#b9afa7;--gold:#ffd64d;--gold2:#ff7a5c;--lift:0 1px 0 rgba(255,255,255,.07) inset,0 10px 22px -14px rgba(0,0,0,.9)}
+/* 12-25 디자인 : 본문 16px · 보조 글 14px · 왼쪽 색 띠 카드 */
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
-.wrap{max-width:1100px;margin:0 auto;padding:0 16px 40px}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}
-.brand{font-weight:800;font-size:18px;color:var(--gold);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:14px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 40px}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,#3a1518,#7a2219 60%,#c2501f)}
+.top .wrap{display:flex;align-items:center;gap:10px;padding-top:14px;padding-bottom:14px}
+.brand{font-weight:800;font-size:24px;line-height:1.2;color:#fff;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:15px;font-weight:600;white-space:nowrap;box-shadow:var(--lift)}
 .btn:hover{border-color:var(--gold2)}
-.btn.on{background:var(--gold2);border-color:var(--gold2);color:#1C2230;font-weight:700}
+.btn.on{background:var(--gold2);border-color:var(--gold2);color:#17130f;font-weight:700}
 .btn:disabled{opacity:.5;cursor:default}
 #state{margin:40px auto;text-align:center;color:var(--mut)}
 /* 목록 */
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:16px}
-.card{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-.card:hover{border-color:var(--gold2)}
-.card .d{font-size:13px;color:var(--gold);font-weight:700}
-.card .t{font-size:17px;font-weight:800}
-.card .s{font-size:13px;color:var(--mut);line-height:1.5}
-.card .n{font-size:12px;color:var(--mut);align-self:flex-end}
-.card.new{border-color:var(--gold2)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:14px;margin-top:18px}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-left:7px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--lift);transition:transform .15s}
+.card:hover{border-color:var(--gold2);transform:translateY(-2px)}
+.card .d{font-size:21px;line-height:1.3;color:var(--ink);font-weight:800}
+.card .t{font-size:16px;font-weight:700;color:var(--ink2)}
+.card .s{font-size:15px;color:var(--mut);line-height:1.5}
+.card .n{font-size:14px;color:var(--mut);align-self:flex-end;margin-top:auto}
+.card.new{border-left-color:var(--gold2)}.card.new .d{color:var(--gold2)}
 .empty{color:var(--mut);margin-top:30px;text-align:center}
 /* 보기 */
-.deckbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
-.deckbar .ttl{flex:1;min-width:160px;font-weight:800;font-size:16px}
-.deckbar .ttl small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.chip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px 12px;font-size:13px;color:var(--ink)}
-.chip.on{background:var(--gold2);border-color:var(--gold2);color:#1C2230;font-weight:700}
-.chip small{color:var(--mut);margin-left:4px}.chip.on small{color:#3A3020}
+.deckbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
+.deckbar .ttl{flex:1;min-width:180px;font-weight:800;font-size:19px;line-height:1.35}
+.deckbar .ttl small{display:block;font-weight:500;font-size:14px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 13px;font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;box-shadow:var(--lift)}
+.chip.on{background:var(--gold2);border-color:var(--gold2);color:#17130f;font-weight:700}
+.chip small{font-size:14px;color:var(--mut);margin-left:5px}.chip.on small{color:#3a2018}
 .slides{display:flex;flex-direction:column;gap:14px}
-.sl{position:relative;width:100%;aspect-ratio:16/9;background:#fff;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.sl{position:relative;width:100%;aspect-ratio:16/9;background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .sl img{display:block;width:100%;height:100%;object-fit:contain}
-.sl .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8A919C;font-size:14px}
+.sl .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#5d6470;font-size:15px}
 .one{position:relative}
-.nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}
-.nav .pg{min-width:70px;text-align:center;color:var(--mut);font-size:14px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:14px;z-index:20}
+.nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}
+.nav .pg{min-width:70px;text-align:center;color:var(--ink2);font-size:16px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:15px;z-index:20}
 /* 확대 보기 (2026-11-25) */
 .sl img{cursor:zoom-in}
 #zv{position:fixed;inset:0;z-index:30;background:#000;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
 #zvImg{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;-webkit-user-drag:none}
-#zvClose{position:absolute;top:10px;right:10px;z-index:2;background:rgba(49,54,63,.92)}
-#zvHint{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--mut);font-size:13px;pointer-events:none}
+#zvClose{position:absolute;top:10px;right:10px;z-index:2;background:rgba(53,49,54,.94)}
+#zvHint{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--ink2);font-size:15px;pointer-events:none}
 </style>
 </head>
 <body>
 <div class="top" id="topbar" hidden><div class="wrap">
-  <div class="brand">와우 포에버 정보 · 판</div>
+  <div class="brand">와우 포에버 소식</div>
 </div></div>
 <div id="state">불러오는 중…</div>
 <div class="wrap">
@@ -70,7 +72,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="deckbar">
       <button class="btn" id="back" type="button">‹ 목록</button>
       <div class="ttl" id="deckTitle"></div>
-      <button class="btn" id="modeScroll" type="button">쭉 보기</button>
+      <button class="btn" id="modeScroll" type="button">전체 보기</button>
       <button class="btn" id="modeOne" type="button">한 장씩</button>
       <button class="btn" id="ppt" type="button">PPT 받기</button>
     </div>
@@ -138,7 +140,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   function renderList() {
     $('deckView').hidden = true; $('listView').hidden = false;
     const box = $('list'); box.replaceChildren();
-    if (!list.length) { box.append(el('p', 'empty', '아직 올린 보고가 없어. 매일 11시 정보 수집이 끝나면 여기에 올라와.')); return; }
+    if (!list.length) { box.append(el('p', 'empty', '아직 올라온 소식이 없어. 매일 11시 정보 수집이 끝나면 여기에 올라와.')); return; }
     for (const r of list) {
       const b = el('button', 'card' + (r.date === kstToday() ? ' new' : '')); b.type = 'button';
       b.append(el('span', 'd', dlabel(r.date) + (r.date === kstToday() ? ' · 오늘' : '')), el('span', 't', r.title || ''));
