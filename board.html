@@ -386,7 +386,7 @@ h3.s-title{padding-left:12px;border-left:4px solid var(--sc)}
 .item.done .n{color:var(--muted)}
 .chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:999px;vertical-align:2px;margin-left:4px;text-decoration:none}
 .chip.hi{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
-.chip.must{color:var(--red);background:color-mix(in srgb,var(--red) 16%,transparent)}
+.chip.must,.chip.bad{color:var(--red);background:color-mix(in srgb,var(--red) 16%,transparent)}
 .dchip{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;margin-right:6px;border-radius:999px;background:var(--sunken);color:var(--ink-2);vertical-align:1px;font-variant-numeric:tabular-nums}
 .chip.reg{color:var(--ink-2);background:var(--sunken);border:1px solid var(--line)}
 .judge{display:flex;flex-direction:column;gap:7px;flex:none;padding-top:1px}
@@ -542,7 +542,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     <div class="top-r">
       <div class="daynav" id="dayNav" hidden><button class="btn" id="toToday" type="button">오늘</button><button class="btn" id="prevDay" type="button" aria-label="전날 판">‹</button><button class="day-pick" id="daySel" type="button" aria-label="판 날짜 고르기" aria-haspopup="dialog"></button><button class="btn" id="nextDay" type="button" aria-label="다음 날 판">›</button></div>
       <div class="progress" id="progress" hidden>
-        <span class="num" id="progNum">0 / 0</span><span class="lbl">체크</span>
+        <span class="num" id="progNum">0 / 0</span><span class="lbl">완료</span>
         <div class="bar"><i id="progBar"></i></div>
       </div>
     </div>
@@ -578,7 +578,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   </section>
 
   <section class="reports" id="filePage">
-    <div class="find-box" id="fileFindBox" role="search" hidden><input type="search" class="find" id="fileFind" placeholder="자료실 검색 (이름 · 안 내용까지)" aria-label="자료실 검색" autocomplete="off" spellcheck="false" enterkeyhint="search"><span class="find-n" id="fileFindN" aria-live="polite"></span></div>
+    <div class="find-box" id="fileFindBox" role="search" hidden><input type="search" class="find" id="fileFind" placeholder="자료실 검색 (파일명 · 내용)" aria-label="자료실 검색" autocomplete="off" spellcheck="false" enterkeyhint="search"><span class="find-n" id="fileFindN" aria-live="polite"></span></div>
     <div class="file-cols">
       <div class="file-list" id="fileList"></div>
       <aside class="file-tbm"><div class="fb-h"><span class="fb-t">TBM 회의록</span><span class="fb-m">매일 아침 올라옴</span></div><div id="tbmFiles"></div></aside>
@@ -636,7 +636,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       <div class="col inputs c-sched">
         <section class="sec kk" style="--k:#F2B95C"><div class="sec-h"><h2 class="plate">다가오는 일정</h2></div><ol class="timeline" id="upcoming"></ol></section>
         <section class="sec sec-reg kk" style="--k:var(--c2)"><div class="sec-h"><h2 class="plate">정기 업무</h2><span class="aside k">매달·매주 반복</span></div><ol class="timeline" id="upRegular"></ol></section>
-        <section class="sec kk" style="--k:#9FB3C8"><div class="sec-h"><h2 class="plate">회의 때 말할 것</h2></div><ul class="say" id="meeting"></ul></section>
+        <section class="sec kk" style="--k:#9FB3C8"><div class="sec-h"><h2 class="plate">회의 보고 사항</h2></div><ul class="say" id="meeting"></ul></section>
         <section class="sec kk" style="--k:#9FB3C8">
           <div class="sec-h"><h2 class="plate">내일 TBM</h2><span class="aside"><label for="tbmDate" class="k">날짜</label><button class="day-pick" id="tbmDate" type="button" aria-label="TBM 날짜 고르기" aria-haspopup="dialog"></button></span></div>
           <form class="tbm-form" id="tbmForm" autocomplete="off">
@@ -809,6 +809,8 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     arr(d.today).forEach((x) => add(x, {}));
     return out;
   }
+  const FAULT = /고장|끊김|미출력|파손|누수|불량|교체/, NOFAULT = /견적|계약|발주|자료|메일|회신|문의|요청|서류|품의/;
+  const isFault = (x) => (x.fault != null ? !!x.fault : !x.regular && !x._reg && FAULT.test(x.text || '') && !NOFAULT.test(x.text || ''));
   const dkey = (x) => (isDate(x.date) ? x.date : '9999');
   function weekItems(d) { return arr(d.week).slice().sort((p, q) => dkey(p).localeCompare(dkey(q))); }
   function renderTasks() {
@@ -855,7 +857,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     for (const g of groups) {
       const mem = items.filter((x) => String(x.group || '') === g), left = mem.filter((x) => !checks.done[String(x.id || '')]);
       const li = el('li', 'grp'), b = el('button', 'of-btn'), body = el('span', 'of-b'), t = el('span', 'of-t', g), arrow = el('span', 'of-a'), sub = el('ul');
-      if (left.some((x) => x._must)) t.append(' ', el('span', 'chip must', '꼭'));
+      if (left.some((x) => x._must)) t.append(' ', el('span', 'chip must', '필수'));
       else if (left.some((x) => x.pri === 'high')) t.append(' ', el('span', 'chip hi', '높음'));
       body.append(t, el('span', 'of-n', left.length ? '남은 단계 ' + left.length + '개 · 다음 : ' + (left[0].text || '') : '단계 다 함'));
       b.type = 'button'; b.id = 'of-' + String(mem[0].id || g); sub.id = 'ofl-' + String(mem[0].id || g); b.setAttribute('aria-controls', sub.id);
@@ -880,7 +882,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       seen.add(g);
       const mem = a.filter((x) => String(x.group || '') === g);
       const li = el('li', 'grp'), head = el('div', 'grp-t', g);
-      if (mem.some((x) => x._must)) head.append(' ', el('span', 'chip must', '꼭'));
+      if (mem.some((x) => x._must)) head.append(' ', el('span', 'chip must', '필수'));
       else if (mem.some((x) => x.pri === 'high')) head.append(' ', el('span', 'chip hi', '높음'));
       li.append(head);
       const gn = mem.find((x) => x.groupNote);
@@ -916,7 +918,8 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const lab = el('div', 't', it.text || ''); box.setAttribute('aria-label', it.text || '');
     const dl = it.label || (isDate(it.date) ? md(it.date) + ' (' + dow(it.date) + ')' : '');
     if (dl) lab.prepend(el('span', 'dchip', dl));
-    if (it._must) lab.append(' ', el('span', 'chip must', '꼭'));
+    if (it._must) lab.append(' ', el('span', 'chip must', '필수'));
+    if (isFault(it)) lab.append(' ', el('span', 'chip bad', '고장 · 교체'));
     if (it._reg || it.regular) lab.append(' ', el('span', 'chip reg', '정기'));
     if (it.pri === 'high' && !it._must) lab.append(' ', el('span', 'chip hi', '높음'));
     body.append(lab);
@@ -1016,11 +1019,12 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   }
   function renderProgress() {
     const d = dayDoc; if (!d) return;
-    const ids = todayItems(d).map((x) => String(x.id || '')).filter(Boolean);
-    const n = ids.filter((i) => checks.done[i]).length;
-    $('progress').hidden = !ids.length;
-    $('progNum').textContent = n + ' / ' + ids.length;
-    $('progBar').style.width = ids.length ? (n / ids.length * 100) + '%' : '0';
+    const its = todayItems(d).filter((x) => x.id), og = offcGroups(its), units = new Map();
+    for (const x of its) { const k = x.group && og.has(String(x.group)) ? 'g ' + x.group : String(x.id); units.set(k, (units.has(k) ? units.get(k) : true) && !!checks.done[String(x.id)]); }
+    const all = units.size, n = [...units.values()].filter(Boolean).length;
+    $('progress').hidden = !all;
+    $('progNum').textContent = n + ' / ' + all;
+    $('progBar').style.width = all ? (n / all * 100) + '%' : '0';
   }
 
   function renderHeader() {
@@ -1512,7 +1516,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     dl.addEventListener('click', async () => { dl.disabled = true; try { await saveFileOf(cur.f); } catch (e) { toast('그림을 못 받았어 · 다시 해 줘'); } dl.disabled = false; });
     meta.append(dl);
     const n = arr(cur.e.imgs).length;
-    if (n > 1) { const xa = el('button', 'btn', '묶음 내리기'); xa.type = 'button'; xa.title = '이 묶음 ' + n + '장 통째로 (한 번 더 누르면 내림)'; xa.addEventListener('click', () => seeArm(xa, '묶음 내리기', '묶음 ' + n + '장 내릴까?', () => seeDrop(day, cur.e.id, null, xa))); meta.append(xa); }
+    if (n > 1) { const xa = el('button', 'btn', '전체 삭제'); xa.type = 'button'; xa.title = '이 묶음 ' + n + '장 통째로 (한 번 더 누르면 내림)'; xa.addEventListener('click', () => seeArm(xa, '전체 삭제', '묶음 ' + n + '장 내릴까?', () => seeDrop(day, cur.e.id, null, xa))); meta.append(xa); }
     $('seeFcap').textContent = (cur.e.title || '') + (arr(cur.e.imgs).length > 1 ? ' · ' + seeStem(cur.f.name) : '');
     $('seeNav').hidden = items.length < 2; $('seePos').textContent = (k + 1) + ' / ' + items.length;
     $('seePrev').disabled = k <= 0; $('seeNext').disabled = k >= items.length - 1;
@@ -1587,7 +1591,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       if (!nl.some((x) => x && arr(x.imgs).length)) { const si = await open('see_index'); await put('see_index', { dates: arr(si && si.dates).filter((x) => x !== date) }); }
       for (const f of gone) for (const x of [f, f.th]) if (x && x.id) for (let i = 0; i < (x.n || 1); i++) { try { await ref('fil_' + x.id + '_' + i).delete(); } catch (er) {} }
       toast(gone.length > 1 ? '묶음 ' + gone.length + '장 내렸어' : '그림 내렸어');
-    } catch (er) { toast('못 내렸어 · 다시 해 줘'); btn.disabled = false; btn.textContent = fid ? '×' : '묶음 내리기'; }
+    } catch (er) { toast('못 내렸어 · 다시 해 줘'); btn.disabled = false; btn.textContent = fid ? '×' : '전체 삭제'; }
   }
   function seeStep(n) { if (seeTemp) return; const items = seeFlat(), k = items.findIndex((x) => seeSel && x.e.id === seeSel.e && x.i === seeSel.i) + n; if (k < 0 || k >= items.length) return; seeKeep = !!seeSel && seeSel.e === items[k].e.id; seeSel = { e: items[k].e.id, i: items[k].i }; renderSee(); }
   function renderSeeChat() {
@@ -2246,7 +2250,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       const g = el('div', 'file-batch'), h = el('div', 'fb-h');
       const all = el('button', 'btn solid'); all.type = 'button'; all.textContent = '모두 받기';
       const whole = q.length ? fileIdx.filter((x) => x.batch && x.batch.id === bid).length : items.length;
-      h.append(el('span', 'fb-t', f.batch.title || '묶음'), el('span', 'fb-m', (whole > items.length ? items.length + ' / ' + whole : items.length) + '개 · ' + day(f.date) + hm(f.at)), all); g.append(h);
+      h.append(el('span', 'fb-t', f.batch.title || '첨부 파일'), el('span', 'fb-m', (whole > items.length ? items.length + ' / ' + whole : items.length) + '개 · ' + day(f.date) + hm(f.at)), all); g.append(h);
       const btns = items.map((x) => { const [r, b] = row(x, false); g.append(r); return [x, b]; });
       all.addEventListener('click', async () => { all.disabled = true; for (const [x, b] of btns) await getFile(x, b); all.disabled = false; });
       box.append(g);
@@ -2288,7 +2292,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const tab = document.body.dataset.tab === 'pow' ? 'pow' : 'rep', inp = $('repFind'), q = findWords(findQ[tab]);
     $('repFindBox').hidden = !repIndex.length; $('repFindN').textContent = '';
     if (inp.value !== findQ[tab]) inp.value = findQ[tab];
-    inp.placeholder = tab === 'pow' ? '정기보고서 검색 (모든 갈래 · 안 내용까지)' : '보고서 검색 (제목 · 안 내용까지)'; inp.setAttribute('aria-label', tab === 'pow' ? '정기보고서 검색' : '보고서 검색');
+    inp.placeholder = tab === 'pow' ? '정기보고서 검색 (전체 분류 · 내용)' : '보고서 검색 (제목 · 내용)'; inp.setAttribute('aria-label', tab === 'pow' ? '정기보고서 검색' : '보고서 검색');
     if (!repIndex.length) { selMode = false; sel.clear(); selBar(); box.append(el('p', 'rep-empty', '아직 올린 보고서가 없어. 정리해 달라고 하면 여기에 올려둘게.')); return; }
     const card = (r, i, snip) => {
       const id = String(r.id), w = el('div', 'rep-item' + (selMode ? ' sel-mode' : '') + (sel.has(id) ? ' on' : '')); w.dataset.id = id;
@@ -2319,7 +2323,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (tab === 'pow' && !q.length) {
       const grps = GRPS.concat([...new Set(repIndex.map(grp).filter((g) => g && !GRPS.includes(g)))]), saved = mem('mb_repgrp');
       cur = grps.includes(saved) ? saved : (grps.find((g) => repIndex.some((r) => grp(r) === g)) || GRPS[0]);
-      chipRow('정기보고서 갈래', grps, cur, (g) => repIndex.filter((r) => grp(r) === g).length, (g) => mem('mb_repgrp', g), '');
+      chipRow('정기보고서 분류', grps, cur, (g) => repIndex.filter((r) => grp(r) === g).length, (g) => mem('mb_repgrp', g), '');
       const inG = repIndex.filter((r) => grp(r) === cur), base = PERS[cur] || [];
       const pers = base.concat([...new Set(inG.map(per))].filter((p) => !base.includes(p)));
       if (pers.length > 1) {
@@ -2899,7 +2903,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
 .tasks>.item.done.lift,.tasks>.item.ok.lift{--ty:2px;background:#2A3037!important;border-color:#343B45!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.05)!important}
 .item.done .t,.item.ok .t{text-decoration-color:#6D7683}
 .item.done .chip{opacity:.6}
-.item.pulse{animation:pulse 1.1s var(--ease)}
+.item.pulse,.grp.pulse{animation:pulse 1.1s var(--ease)}
 @keyframes pulse{30%{border-color:var(--k);box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 45%,transparent),0 9px 0 var(--edge)}}
 .t{font-size:16.5px;line-height:1.4}.sec-today .t{font-size:17px}
 
@@ -3110,7 +3114,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   .holo-tag b{font-size:15px;color:#7FE3FF;letter-spacing:.02em}
   .holo-tag span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-weight:600}
   .holo-tag:not(.done,.bad,.must){border-color:rgba(255,205,84,.8)}.holo-tag:not(.done,.bad,.must) b{color:#FFCD54}
-  .holo-tag.must{border-color:#FF7042}.holo-tag.must b{color:#FF9268}
+  .holo-tag.must{border-color:#FF5454}.holo-tag.must b{color:#FF8080}
   .holo-tag.bad{border-color:var(--c);font-size:14.5px}.holo-tag.bad b{color:var(--c)}
   .holo-tag.done{opacity:.42}.holo-tag.off{opacity:0;pointer-events:none;animation:none}
   .holo-tag.on,.holo-tag:hover,.holo-tag:focus-visible{background:linear-gradient(90deg,rgba(90,205,255,.2),transparent);outline:0}.holo-tag.l.on,.holo-tag.l:hover{background:linear-gradient(270deg,rgba(90,205,255,.2),transparent)}
@@ -3119,10 +3123,10 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   .holo-say{position:absolute;display:none;flex-direction:column;gap:9px;color:#EAFBFF;text-shadow:0 0 5px #0A141D,0 0 14px rgba(80,200,255,.35);animation:holo-in .35s .12s both;pointer-events:none}
   .holo.foc .holo-say{display:flex}.holo.big .holo-say{top:auto!important;left:16px!important;bottom:14px;width:auto!important;max-width:calc(100% - 32px);flex-flow:row wrap;align-items:center;gap:6px 14px;padding:9px 14px;border-radius:10px;background:rgba(16,23,30,.84);animation:none}.holo.big .holo-say ul,.holo.big .holo-n,.holo.big .holo-h i{display:none}.holo.big .holo-h b{font-size:22px}.holo.big .holo-say strong{font-size:16px}
   .holo-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}.holo-h b{font-size:34px;line-height:1.1;font-weight:700;color:var(--h,#7FE3FF);letter-spacing:-.01em}
-  .holo-h i{font-style:normal;font-size:15px;font-weight:700;color:#BFE9F7}.holo-h i.must{color:#FF9268}.holo-h i.done{color:#8FA6B2}.holo-h i.sub{font-weight:500;color:#9DB9C6}
+  .holo-h i{font-style:normal;font-size:15px;font-weight:700;color:#BFE9F7}.holo-h i.must{color:#FF8080}.holo-h i.done{color:#8FA6B2}.holo-h i.sub{font-weight:500;color:#9DB9C6}
   .holo-say strong{font-size:20px;line-height:1.35;font-weight:700}
   .holo-say ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:6px 26px;font-size:15.5px;line-height:1.5;color:#D3EAF3}
-  .holo-say li{padding-left:12px;border-left:2px solid rgba(110,215,255,.4)}.holo-say li.must{border-color:#FF7042}.holo-say li.done{opacity:.5}.holo-say li.more{border-color:transparent;color:#9DB9C6}
+  .holo-say li{padding-left:12px;border-left:2px solid rgba(110,215,255,.4)}.holo-say li.must{border-color:#FF5454}.holo-say li.must button{color:#FFA3A3}.holo-say li.done{opacity:.5}.holo-say li.more{border-color:transparent;color:#9DB9C6}
   .holo-say li button{all:unset;cursor:pointer;pointer-events:auto}.holo-say li button:hover,.holo-say li button:focus-visible{color:#7FE3FF}
   .holo-n{display:flex;flex-wrap:wrap;gap:4px 26px;font-size:15px;color:#BFE9F7}.holo-n b{display:block;font-size:30px;line-height:1.1;font-weight:700}
   .holo-f{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}.holo-f button{cursor:pointer;padding:3px 11px;border:1px solid rgba(110,215,255,.45);border-radius:7px;background:none;color:#CFEFFA;font:inherit;font-size:14.5px;font-weight:700}.holo-f button.on{border-color:var(--h);color:var(--h);background:rgba(255,255,255,.07)}.holo-f button:hover{background:rgba(90,205,255,.2)}
@@ -3133,7 +3137,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   .holo-eq-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px;font-size:17px;font-weight:700}.holo-eq-h b{color:var(--c);font-size:19px}.holo-eq-h i{font-style:normal;font-size:13px;font-weight:500;color:#9DB9C6}
   .holo-eq p{margin:3px 0 0;color:#CFE8F2}.holo-eq em{display:block;margin-top:7px;font-style:normal;font-size:13px;color:#9DB9C6}.holo-eq ul{margin:7px 0 0;padding:0;list-style:none;display:grid;gap:4px}.holo-eq em+ul{margin-top:2px}
   .holo-eq li{display:grid;grid-template-columns:auto 1fr;gap:9px}.holo-eq li b{font-weight:600;color:var(--c);white-space:nowrap}.holo-eq li span{overflow-wrap:anywhere}
-  .item.holo-on{border-color:#7FE3FF!important;box-shadow:0 0 0 1px rgba(127,227,255,.55),0 0 22px -2px rgba(90,205,255,.5),0 4px 0 var(--edge)!important}
+  .item.holo-on,#offcList>.grp.holo-on{border-color:#7FE3FF!important;box-shadow:0 0 0 1px rgba(127,227,255,.55),0 0 22px -2px rgba(90,205,255,.5),0 4px 0 var(--edge)!important}
   @keyframes holo-in{from{opacity:0}}
 }
 @media (min-width:880px){
@@ -3493,20 +3497,24 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
       F.forEach((f) => (f.own = [])); jobs.forEach((j) => { j.fl = j.nm.map(idx).sort((x, y) => x - y); j.fl.forEach((i) => F[i].own.push(j)); });
     };
     const sync = () => {
-      rows = [...document.querySelectorAll('#todayList .item,#offcList .item')].filter((n) => n.querySelector('.row>input[type=checkbox]'));
+      rows = [...document.querySelectorAll('#todayList .item,#offcList>.grp')].filter((n) => n.querySelector('.row>input[type=checkbox]'));
       const old = new Map(jobs.map((j) => [j.id, j]));
-      const now = rows.map((n) => { const c = n.querySelector('.row>input'), t = n.querySelector('.t'); const name = [...t.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim(); return { id: c.id, name, nm: named(name, n.dataset.fl), done: c.checked, must: !!n.querySelector('.chip.must') }; });
+      const now = rows.map((n) => {
+        const grp = n.matches('.grp'), c = [...n.querySelectorAll('.row>input')], t = n.querySelector(grp ? '.of-t' : '.t'), name = [...t.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').replace(grp ? /\s*\(CI\d+\)/ : /^$/, '').trim();
+        const fl = grp ? [...new Set([...n.querySelectorAll('.item[data-fl]')].flatMap((x) => x.dataset.fl.split(',')))].join() : n.dataset.fl, must = !!n.querySelector('.chip.must'), bad = !!n.querySelector('.chip.bad');
+        return { id: grp ? 'grp-' + n.querySelector('.of-btn').id : c[0].id, name, nm: named(name, fl), done: c.every((x) => x.checked), grp, must, bad, red: must || bad };
+      });
       const key = now.map((j) => j.id + j.name + j.nm).sort().join('|');
-      if (key === sig) jobs = now.map((j) => { const o = old.get(j.id); o.done = j.done; o.must = j.must; return o; }); else { sig = key; jobs = now; share(); }
+      if (key === sig) jobs = now.map((j) => { const o = old.get(j.id); o.done = j.done; o.must = j.must; o.bad = j.bad; o.red = j.red; return o; }); else { sig = key; jobs = now; share(); }
       const free = F.map((f, i) => i).filter((i) => !F[i].own.length).reverse(), full = jobs.length ? jobs.filter((j) => j.done).length / jobs.length * free.length : 0;
-      F.forEach((f, i) => { f.on.t = f.own.length ? f.own.filter((j) => j.done).length / f.own.length : clamp(full - free.indexOf(i), 0, 1); f.must = f.own.some((j) => j.must && !j.done); if (first) f.on.x = f.on.t; });
+      F.forEach((f, i) => { f.on.t = f.own.length ? f.own.filter((j) => j.done).length / f.own.length : clamp(full - free.indexOf(i), 0, 1); f.must = f.own.some((j) => j.red && !j.done); if (first) f.on.x = f.on.t; });
       if (jobs.length) first = false;
       if (keep) { if (held() < 0) off(); else { hot = -2; pick(-1); } }
       label(); wake(); if (window.__홀로) window.__홀로.sync();
     };
     const label = () => {
       const f = jobs[hot]; wrap.classList.toggle('tell', !!f); if (!f) { say.textContent = sub.textContent = ''; return; }
-      say.textContent = f.name; sub.textContent = floors(many > 1 ? [lv(at0)] : f.nm) + ' · ' + (many > 1 ? '이 층 일 ' + many + '개 · 끝 ' + F[at0].own.filter((x) => x.done).length : f.done ? '끝남' : f.must ? '꼭 해야 됨' : '아직');
+      say.textContent = f.name; sub.textContent = floors(many > 1 ? [lv(at0)] : f.nm) + ' · ' + (many > 1 ? '이 층 업무 ' + many + '건 · 완료 ' + F[at0].own.filter((x) => x.done).length : f.done ? '완료' : f.bad ? '고장 · 교체' : f.must ? '필수' : '미완료');
     };
     const ext = (c, s) => { let w = 0, d = 0; for (const [x, y] of O) { w = Math.max(w, Math.abs(x * c - y * s)); d = Math.max(d, Math.abs(x * s + y * c)); } return [w, d]; };
     const ED = Math.max(...O.map(([x, y]) => Math.hypot(x, y)));
@@ -3607,7 +3615,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
       draw(); if (go) wake(); else last = 0;
     };
     function wake() { if (!raf && !wide.matches) raf = requestAnimationFrame(tick); }
-    const at = (n) => rows.indexOf(n);
+    const at = (n) => (n ? rows.indexOf(n.closest('#offcList>.grp') || n) : -1);
     const floorAt = (e) => {
       const q = cv.getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top, { u, r, foot, cx0 } = geo(), c = Math.cos(home), s = Math.sin(home), w = ext(c, s)[0] * r;
       if (Math.abs(x - cx0) > w + 14) return -1;
@@ -3650,7 +3658,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
     document.addEventListener('click', (e) => {
       if (!touch(e) || e.target.closest('.twr')) return;
       const s = e.target.closest('.item[data-sim]'); if (s && e.target.closest('.t,.sim-btn')) { free(); if (e.target.closest('.t')) window.__업무그림.open(s.dataset.sim); return; }
-      const j = jobs[rows.indexOf(e.target.closest('.item'))]; if (!j || e.target.closest('.memo-in')) return free();
+      const j = jobs[at(e.target.closest('.item'))]; if (!j || e.target.closest('.memo-in')) return free();
       lag = performance.now() + 380; setTimeout(() => hold(j.id, true), 0);
     }, true);
     document.addEventListener('focusin', (e) => { if (keep && e.target.matches('input[type=text],textarea')) free(); });
@@ -3665,14 +3673,14 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
 (() => {
   const I = window.__입체, { O, E, Z, N, B, HB, ED, YAW } = I.모양, { clamp, spring, step, ext, SLOW } = I.도구;
   const A = N + B, M = O.length, DB = B * HB, GAP = 9, EL0 = .67, DN = -1.2, WH = 3, PI2 = Math.PI * 2, $ = (s) => document.querySelector(s);
-  const SKY = '110,215,255', HOT = '255,112,66', GOLD = '255,205,84', mix = (a, b, t) => a + (b - a) * t, fno = (f) => (f < 0 ? 'B' + -f : f) + 'F', rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join();
+  const SKY = '110,215,255', HOT = '255,84,84', GOLD = '255,205,84', mix = (a, b, t) => a + (b - a) * t, fno = (f) => (f < 0 ? 'B' + -f : f) + 'F', rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join();
   const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
   const el = mk('div', 'holo'), bg = mk('canvas'), cv = mk('canvas', 'holo-cv'), tagBox = mk('div', 'holo-tags'), say = mk('div', 'holo-say'), info = mk('div', 'holo-eq'), gx = bg.getContext('2d'), cx = cv.getContext('2d'), bk = mk('canvas'), sx = bk.getContext('2d'), blur = [2, 4, 12].map((k) => { const c = mk('canvas'); return { k, c, x: c.getContext('2d') }; });
   bg.setAttribute('aria-hidden', 'true'); cv.setAttribute('aria-hidden', 'true'); el.append(bg, cv, tagBox, say, info);
 
   let below = false, quick = false, cap = SLOW, W = 0, H = 0, raf = 0, last = 0, born = 0, shown = 0, ringAt = 0, spin = 0, moved = 0, inside = false, view = null, pin = false, hov = -1, want = '', timer = 0, tags = [], plans = null, sim = null, drag = null, swung = false, home = YAW, was = '', G = null, P = null, drawAt = 0, fresh = false, hovG = null, hovS = null, hovC = null, room = false, plan = false, solidKey = '', home1 = YAW;
   const fl = Array.from({ length: A }, () => ({ s: spring(0), h: spring(0), on: spring(0) })), yaw = { x: YAW, v: 0, t: YAW }, ez = spring(0), out = spring(0), uu = spring(1), yy = spring(0), rr = spring(1), xx = spring(0), tip = spring(0), amb = spring(0), mg = { m: 1, x: 0, y: 0 }, mt = { m: 1, x: 0, y: 0 };
-  const elev = () => clamp(EL0 + tip.x, DN, 1.5708), SP = () => Math.sin(elev()), tone = () => (!view ? SKY : view.sim ? (sim && sim.bad[ix(view.main)]) || SKY : view.jobs.some((j) => j.must && !j.done) ? HOT : view.jobs.some((j) => !j.done) ? GOLD : SKY);
+  const elev = () => clamp(EL0 + tip.x, DN, 1.5708), SP = () => Math.sin(elev()), tone = () => (!view ? SKY : view.sim ? (sim && sim.bad[ix(view.main)]) || SKY : view.jobs.some((j) => j.red && !j.done) ? HOT : view.jobs.some((j) => !j.done) ? GOLD : SKY);
   const NORTH = 50 * Math.PI / 180;
   const zlo = (i) => { const k = N - i - 1; return k < 0 ? k * HB : Z[k]; }, zhi = (i) => { const k = N - i; return k < 0 ? k * HB : Z[k]; }, ix = (f) => (f > 0 ? N - f : N - 1 - f), no = (i) => (i < N ? N - i : N - 1 - i);
 
@@ -3710,7 +3718,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   const paint = (i) => {
     const o = I.F[i], f = fl[i], t = clamp(ez.x, 0, 1), s = clamp(f.s.x, 0, 1), h = clamp(f.h.x, 0, 1), bad = view && view.sim && sim ? sim.bad[i] : ''; let c = '', k = 0;
     if (view && t > .02) { if (view.sim) { if (bad) { c = bad; k = .74 * t; } else if (s > .02) { c = tone(); k = .7 * s; } } else if (s > .02) { c = tone(); k = .74 * s; } }
-    else { const l = o.own.filter((j) => !j.done && j.fl.length < 7); if (l.length) { c = l.some((j) => j.must) ? HOT : GOLD; k = .7 * (1 - t); } }
+    else { const l = o.own.filter((j) => !j.done && j.fl.length < 7); if (l.length) { c = l.some((j) => j.red) ? HOT : GOLD; k = .7 * (1 - t); } }
     if (h * .8 > k) { c = c || '86,196,255'; k = .8 * h; } return { c, k, dim: t * (1 - Math.max(s, h, bad ? 1 : 0)) * .52 };
   };
   const solid = () => {
@@ -4068,12 +4076,13 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
     gx.globalAlpha = 1;
   };
 
+  const brief0 = (j, k) => j.name.replace(/^[^\wㄱ-힣(]+/, '').replace(k + ' ', '').split(/ — | \(/)[0].replace(/^(.{14,}?) · .*/, '$1');
   const label = () => {
     tagBox.replaceChildren(); tags = []; const add = (key, list, i, cls, big, txt, run) => { const n = mk('button', 'holo-tag' + cls); n.type = 'button'; n.append(mk('b', '', big), mk('span', '', txt)); n.addEventListener('click', run); n.addEventListener('pointerenter', () => glow(list, i)); n.addEventListener('pointerleave', () => glow()); if (sim && sim.bad[i] && view) n.style.setProperty('--c', 'rgb(' + sim.bad[i] + ')'); tags.push({ n, i, hot: /must/.test(cls), done: /done/.test(cls), key }); };
     if (!view) {
       const m = new Map(); for (const j of I.jobs()) { const k = I.floors(j.nm); m.has(k) ? m.get(k).push(j) : m.set(k, [j]); }
       for (const [k, l] of m) { const left = l.filter((j) => !j.done), one = l.length === 1 && l[0], cont = [...l[0].nm].sort((a, b) => a - b), i = ix(cont[cont.length >> 1]);
-        add(k, l, i, left.some((j) => j.must) ? ' must' : left.length ? '' : ' done', k, one ? one.name.replace(/^[^\wㄱ-힣(]+/, '').replace(k + ' ', '').split(/ — | \(/)[0].replace(/^(.{14,}?) · .*/, '$1') : '일 ' + l.length + '개' + (left.length < l.length ? ' · 끝 ' + (l.length - left.length) : ''), () => go(one ? ofJob(one) : ofJobs(l, k), true, true)); }
+        add(k, l, i, left.some((j) => j.red) ? ' must' : left.length ? '' : ' done', k, one ? brief0(one, k) : left.some((j) => j.red) ? brief0(left.find((j) => j.red), k) + (left.length > 1 ? ' 외 ' + (left.length - 1) + '건' : '') : '업무 ' + l.length + '건' + (left.length < l.length ? ' · 완료 ' + (l.length - left.length) : ''), () => go(one ? ofJob(one) : ofJobs(l, k), true, true)); }
     } else if (view.sim && sim) sim.bad.forEach((b, i) => { if (!b) return; const a = sim.at(no(i)), w = a.항목.filter((c) => sim.S(c) !== sim.D.상태[0].이름); add('', view.jobs, i, ' bad', fno(no(i)), sim.D.상태.slice(1).map((s) => [s.이름, w.filter((c) => sim.S(c) === s.이름).length]).filter((x) => x[1]).map((x) => x.join('\u00a0')).join(' · '), () => go({ ...view, main: no(i) }, pin)); });
     tags.sort((a, b) => a.i - b.i); const c = cam0(), room = view ? W * .155 - 14 : W / 2 - ED * c.r - air() - 14; tagBox.style.setProperty('--tw', Math.min(400, room) + 'px'); tagBox.append(...tags.map((t) => t.n)); { const s = !view && tight(), one = s && tags.length * 26 > H; tagBox.classList.toggle('one', one); if (s) for (const { n } of tags) brief(n, Math.min(400, room) - 22, one); } const end = { l: -1e9, r: -1e9 };
     for (const t of tags) { t.w = t.n.offsetWidth; t.h = t.n.offsetHeight; const y = c.y0 - (zlo(t.i) + zhi(t.i)) / 2 * c.u * .954, s = view ? 'l' : end.r <= end.l ? 'r' : 'l'; t.side = s; end[s] = Math.max(end[s], y - t.h / 2) + t.h + 8; t.n.classList.add(s); }
@@ -4088,18 +4097,18 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
     }
   };
   const glow = (list, i = -1) => { hov = i; fl.forEach((f, k) => (f.h.t = k === i || (list && list.some((j) => j.fl.includes(k))) ? 1 : 0)); tags.forEach((t) => { t.on = t.i === i; t.n.classList.toggle('on', t.on); }); mark(list); wake(); };
-  const mark = (list) => { document.querySelectorAll('.item.holo-on').forEach((n) => n.classList.remove('holo-on')); for (const j of [...(list || []), ...(view ? view.jobs : [])]) { const n = I.row(j); if (n) n.classList.add('holo-on'); } };
+  const mark = (list) => { document.querySelectorAll('.holo-on').forEach((n) => n.classList.remove('holo-on')); for (const j of [...(list || []), ...(view ? view.jobs : [])]) { const n = I.row(j); if (n) n.classList.add('holo-on'); } };
 
   const tell = () => {
     say.replaceChildren(); el.classList.toggle('foc', !!view); if (!view) return; const q = pose(), one = view.jobs.length === 1 ? view.jobs[0] : null, row = one && I.row(one), head = mk('div', 'holo-h'), ul = mk('ul'), add = (t, cls, f) => { const n = mk('li', cls, f ? null : t); if (f) { const b = mk('button', '', t); b.type = 'button'; b.addEventListener('click', f); n.append(b); } ul.append(n); };
-    head.append(mk('b', '', view.sim ? fno(view.main) : I.floors(view.nm)), mk('i', !one ? '' : one.done ? 'done' : one.must ? 'must' : '', one ? (one.done ? '끝남' : one.must ? '꼭 해야 됨' : '아직') : view.jobs.length ? '일 ' + view.jobs.length + '개 · 남은 것 ' + view.jobs.filter((j) => !j.done).length : '오늘 일 없음'));
+    head.append(mk('b', '', view.sim ? fno(view.main) : I.floors(view.nm)), mk('i', !one ? '' : one.done ? 'done' : one.red ? 'must' : '', one ? (one.done ? '완료' : one.bad ? '고장 · 교체' : one.must ? '필수' : '미완료') : view.jobs.length ? '업무 ' + view.jobs.length + '건 · 미완료 ' + view.jobs.filter((j) => !j.done).length + '건' : '오늘 업무 없음'));
     say.append(head); el.style.setProperty('--h', `rgb(${tone()})`); if (view.nm.length > 1 && !view.sim) { const f = mk('div', 'holo-f'); [...view.nm].sort((a, b) => b - a).slice(0, 9).forEach((n) => { const b = mk('button', n === view.main ? 'on' : '', fno(n)); b.type = 'button'; b.addEventListener('click', () => go({ ...view, main: n }, true)); f.append(b); }); say.append(f); } if (one) say.append(mk('strong', '', one.name));
     if (view.sim && sim) { const d = mk('div', 'holo-n'), num = (n, t, c) => { const s = mk('span'); s.append(mk('b', '', n), document.createTextNode(t)); if (c) s.style.color = c; d.append(s); }; num(sim.all.length, sim.D.합계말 || '전체'); for (const s of sim.D.상태) { const n = sim.all.filter((c) => sim.S(c) === s.이름).length; num(n, s.이름, n ? s.색 : ''); } say.append(d); for (const s of sim.D.상태.slice(1).reverse()) for (const c of sim.all) if (sim.S(c) === s.이름) { add(c.이름 + ' ' + s.이름 + (sim.memo(c) ? ' · ' + sim.memo(c) : '')); ul.lastElementChild.style.borderColor = s.색; } }
     if (plan && view.sim && sim) {
       const a = sim.at(view.main), fs = sim.D.층.map((x) => x.층).sort((x, y) => x - y), n = fs.indexOf(view.main), f = mk('div', 'holo-f'); for (const [d, t] of [[-1, '‹ '], [1, ' ›']]) { const to = fs[n + d]; if (n < 0 || to == null) continue; const b = mk('button', '', d < 0 ? t + fno(to) : fno(to) + t); b.type = 'button'; b.addEventListener('click', () => go({ ...view, main: to }, true)); f.append(b); } say.append(f);
       if (a) { const p = mk('div', 'holo-p'); for (const s of sim.D.상태) { const l = a.항목.filter((c) => sim.S(c) === s.이름); if (!l.length) continue; const m = mk('span', '', s.이름 + ' ' + l.length + (s !== sim.D.상태[0] ? ' : ' + l.map((c) => c.이름 + (sim.memo(c) ? ' (' + sim.memo(c) + ')' : '')).join(', ') : '')); m.style.color = s.색; p.append(m); } say.append(p); }
     }
-    if (one) { const l = [...row.querySelectorAll('.how li')].map((n) => n.textContent), n = row.querySelector('.note'); (l.length ? l : n ? [n.textContent] : []).forEach((t) => add(t)); } else [...view.jobs].sort((a, b) => a.done - b.done).forEach((j) => add(j.name, j.done ? 'done' : j.must ? 'must' : '', () => go(ofJob(j), true, true)));
+    if (one && one.grp) {  } else if (one) { const l = [...row.querySelectorAll('.how li')].map((n) => n.textContent), n = row.querySelector('.note'); (l.length ? l : n ? [n.textContent] : []).forEach((t) => add(t)); } else [...view.jobs].sort((a, b) => a.done - b.done || b.red - a.red).forEach((j) => add(j.name, j.done ? 'done' : j.red ? 'must' : '', () => go(ofJob(j), true, true)));
     if (ul.children.length) say.append(ul); { const box = mk('div', 'holo-b'), but = (t, c, f) => { const b = mk('button', 'holo-open ' + c, t); b.type = 'button'; b.addEventListener('click', f); box.append(b); return b; }; bigB = but('', 'plain', () => (room ? wide() : planTo(!plan))); say.append(box); mode(); } const y = plan ? q.cy + q.half + 26 : noteY(), left = plan ? q.l + 14 : note(); Object.assign(say.style, { left: left + 'px', width: W - left - 26 + 'px', top: y + 'px' });
     let n = 0; const z = mk('li', 'more'); el.classList.remove('big'); while ((say.offsetHeight > H - y - 14 || (tight() && plan && ul.children.length > (n ? 4 : 3))) && ul.children.length > (n ? 2 : 1)) { if (n) z.remove(); ul.lastElementChild.remove(); z.textContent = '외 ' + ++n + '개'; ul.append(z); } mode();
   };
