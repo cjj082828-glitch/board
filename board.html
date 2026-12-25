@@ -2519,12 +2519,12 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     showState(''); renderAll(); setDayNav();
   }
   function dayTxt(b, d) { b.value = d || ''; b.textContent = d ? md(d) + ' (' + dow(d) + ')' + (d === kstToday() ? ' · 오늘' : '') : '날짜'; }
+  const dayStep = (n) => { const d = viewDate || kstToday(); return n < 0 ? dates.find((x) => x < d) : dates.filter((x) => x > d).pop(); };
   function setDayNav() {
     $('dayNav').hidden = !dates.length;
-    const sel = $('daySel'), vd = viewDate || dates[0] || '';
-    dayTxt(sel, vd);
-    const i = dates.indexOf(viewDate);
-    $('prevDay').disabled = i < 0 || i >= dates.length - 1; $('nextDay').disabled = i <= 0;
+    const sel = $('daySel');
+    dayTxt(sel, viewDate || kstToday());
+    $('prevDay').disabled = !dayStep(-1); $('nextDay').disabled = !dayStep(1);
     $('toToday').hidden = !dates.includes(kstToday());
     $('toToday').style.visibility = viewDate === kstToday() ? 'hidden' : '';
   }
@@ -2627,8 +2627,8 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       $('noteAll').textContent = noteAll ? '상세 다 접기' : '상세 다 펼치기'; $('noteAll').setAttribute('aria-pressed', String(noteAll));
       document.querySelectorAll('#board .how-btn').forEach((b) => { const ol = $(b.getAttribute('aria-controls')); if (ol) setHow(b, ol, noteAll); });
     });
-    $('prevDay').addEventListener('click', () => { const i = dates.indexOf(viewDate); if (i >= 0 && i < dates.length - 1) go(dates[i + 1]); });
-    $('nextDay').addEventListener('click', () => { const i = dates.indexOf(viewDate); if (i > 0) go(dates[i - 1]); });
+    $('prevDay').addEventListener('click', () => { const d = dayStep(-1); if (d) go(d); });
+    $('nextDay').addEventListener('click', () => { const d = dayStep(1); if (d) go(d); });
     $('toToday').addEventListener('click', () => go(kstToday()));
     $('deckBack').addEventListener('click', closeReport);
     $('modeScroll').addEventListener('click', () => setMode('scroll'));
@@ -2811,7 +2811,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
       dates = arr(v && v.dates).filter(isDate).sort().reverse();
       loadPast();
       if (viewDate && dates.includes(viewDate)) { go(viewDate); return; }
-      if (!dates.includes(kstToday())) { setDayNav(); showState('오늘 업무가 아직 안 올라왔어. 아침 TBM 발송 뒤 채워져. (위에서 지난 판은 볼 수 있어)'); $('board').hidden = true; $('foot').hidden = true; return; }
+      if (!dates.includes(kstToday())) { setDayNav(); showState('오늘 판은 아직 없어. 근무 날 아침 TBM 발송 뒤 채워져. (위 ‹ 를 누르면 지난 판)'); $('board').hidden = true; $('foot').hidden = true; return; }
       go(kstToday());
     });
     subs.conf = sub('conf', (v) => { SITE = v && v.site ? v.site + '_' : ''; LOG_NOTE = (v && v.logNote) || ''; const was = PEOPLE.map((p, i) => $('pp-' + i).value); PEOPLE = arr(v && v.people); tbmPeopleBox(); if (tbmDirty) PEOPLE.forEach((p, i) => { if (was[i]) $('pp-' + i).value = was[i]; }); else showTbm(); });
