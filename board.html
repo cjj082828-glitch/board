@@ -3167,7 +3167,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   body[data-tab="day"] .tabs{flex-wrap:nowrap}body[data-tab="day"] .tabs>.seg{flex-wrap:wrap;min-width:0;gap:2px;padding:3px}body[data-tab="day"] .tabs .tab{padding:0 5px;font-size:14px}body[data-tab="day"] .tabs>.out{flex:none;margin-left:auto;white-space:nowrap}
 }
 @media (min-width:1500px){
-  .flv-h3 .flv-body{grid-template:"bld head strip strip" 52px "bld plan plan list" minmax(0,1fr)/300px 540px minmax(0,1fr) 320px}
+  .flv-h3 .flv-body{grid-template:"bld head strip strip" 52px "bld plan plan list" minmax(0,1fr)/336px 540px minmax(0,1fr) 320px}
   .flv-h3 .flv-list{grid-template-columns:minmax(0,1fr)}
 }
 @media (min-width:1200px){
@@ -3339,10 +3339,13 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
     const size = () => { const b = box.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); if (b.width === W && b.height === H) return; W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); wake(); };
     const popped = () => (hot >= 0 ? hot : sel >= 0 && sel < NF ? idx(D.층[sel].층) : -1);
     const aim = (wave) => { const p = popped(), now = performance.now(); F.forEach((f, i) => { const a = AREA[areaAt[i]]; f.s.t = i === p ? 1 : 0; if (!a) { f.on.t = 0; return; } const to = rgb(COL[st && has(a, st) ? st : worst(a)]); if (wave && to.join() !== f.to.join()) f.lag = now + (A - i) * 14; f.to = to; f.on.t = !st || has(a, st) ? 1 : 0; }); wake(); };
-    const geo = () => { const DB = B * HB; if (H3) { const lab = W < 260 ? 52 : 66, hw = Math.min(W * (W < 260 ? .27 : .25), (W - lab - 8) / 2.2); let k = 1, u = 0, rb = 0, cx0 = W / 2; for (let n = 0; n < 8; n++) { u = Math.max(.5, (H - 16 - rb * SP) / ((Z[N] + DB + 6.6) * CP + WIDE[1] * k * SP)); k = clamp(hw / (WIDE[0] * u), .8, 1.3); cx0 = Math.min(W / 2, W - lab - WIDE[0] * u * k * 1.12); rb = Math.min(45 * u * k, cx0 - 2); } return { u, r: u * k, rb, foot: H - 8 - rb * SP - (DB + 5) * u * CP, cx0 }; } const tall = (k) => (Z[N] + DB) * CP + WIDE[1] * k * SP * 2.35 + 4; let k = 1, u = (H - 20) / tall(1); k = clamp(W * (mini ? .84 : W < 260 ? .5 : .46) / (2 * WIDE[0] * u), 1, 1.3); u = (H - 20) / tall(k); return { u, r: u * k, foot: H - 10 - WIDE[1] * u * k * SP * 1.3 - DB * u * CP, cx0: W * (mini ? .5 : W < 260 ? .42 : .52) }; };
+    const geo = () => { const DB = B * HB; if (H3) {
+        const lab = W < 260 ? 52 : 64, side = W - lab - 4, T = (R) => (Z[N] + DB + 6.6) * CP + (WIDE[1] + R) * SP, RO = clamp(side * T(45) / (H - 16) - WIDE[0] * 1.12, 31, 45), u = Math.min((H - 16) / T(RO), side / (RO + WIDE[0] * 1.12)), spare = Math.max(0, H - 16 - T(RO) * u);
+        return { u, r: u, RO, foot: H - 8 - spare * .4 - RO * u * SP - (DB + 5) * u * CP, cx0: 2 + RO * u + Math.max(0, side - (RO + WIDE[0] * 1.12) * u) / 2 };
+      } const u = (H - 20) / ((Z[N] + DB) * CP + WIDE[1] * SP * 2.35 + 4); return { u, r: u, foot: H - 10 - WIDE[1] * u * SP * 1.3 - DB * u * CP, cx0: W * (mini ? .5 : W < 260 ? .42 : .52) }; };
     const draw = () => {
       if (W < 20 || H < 60) return;
-      const { u, r, foot, cx0, rb } = geo(), cs = Math.cos(yaw.x), sn = Math.sin(yaw.x), small = W < 260, far = mini ? .14 : small ? .2 : .13, ring = clamp((Math.min(cx0, W - cx0) - 2) / r, 24, 33);
+      const { u, r, foot, cx0, RO } = geo(), cs = Math.cos(yaw.x), sn = Math.sin(yaw.x), small = W < 260, far = mini ? .14 : small ? .2 : .13, ring = clamp((Math.min(cx0, W - cx0) - 2) / r, 24, 33);
       const P = (x, y, z) => [cx0 + (x * cs - y * sn) * r, foot + (x * sn + y * cs) * r * SP - z * u * CP];
       const poly = (p, fill, line, w) => { cx.beginPath(); p.forEach((v, i) => (i ? cx.lineTo(v[0], v[1]) : cx.moveTo(v[0], v[1]))); cx.closePath(); if (fill) { cx.fillStyle = fill; cx.fill(); } if (line) { cx.strokeStyle = line; cx.lineWidth = w || 1; cx.lineJoin = 'round'; cx.stroke(); } };
       const oval = (a, b, z, x = 0, y = 0) => Array.from({ length: 48 }, (_, i) => P(x + Math.cos(i / 24 * Math.PI) * a, y + Math.sin(i / 24 * Math.PI) * b, z));
@@ -3363,20 +3366,21 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
         const pen = (c, k, w = 1) => { const id = `${c}|${(Math.round(clamp(k, 0, 1) * 25) / 25).toFixed(2)}|${w}`; if (!ink.has(id)) ink.set(id, new Path2D()); return ink.get(id); }, flush = () => { for (const [id, p] of ink) { const [c, k, w] = id.split('|'); if (+k <= 0) continue; cx.strokeStyle = `rgba(${c},${k})`; cx.lineWidth = +w; cx.stroke(p); } ink.clear(); };
         const X0 = O.map((p) => P(p[0], p[1], 0)[0]), x0 = Math.min(...X0), x1 = Math.max(...X0), shade = (c, k) => { const g = cx.createLinearGradient(x0, 0, x1, 0); for (const [t, v] of [[0, 1], [.16, .5], [.5, .3], [.84, .5], [1, 1]]) g.addColorStop(t, `rgba(${c},${k * v})`); return g; };
         const band = (p, q, fill, k = 1) => { cx.globalAlpha = clamp(k, 0, 1); cx.beginPath(); run(cx, [...p, ...q.slice().reverse()], true); cx.fillStyle = fill; cx.fill(); cx.globalAlpha = 1; }, quad = (p, q, m, fill) => { cx.fillStyle = fill; cx.beginPath(); run(cx, [p[m], p[m + 1], q[m + 1], q[m]], true); cx.fill(); };
-        const DB = B * HB, jf = Array.from({ length: b - a + 2 }, (_, n) => (a + n) % M), fine = clamp(r / 5.8, .55, 1), haze = shade(SKY, .13 * fine), job = shade(SKY, .3);
-        const Q = F.map((f, i) => { const fl = N - i, bad = !(f.to.join() === GOOD.join() && Math.abs(f.c[0] - f.to[0]) < 3), s = clamp(f.s.x, 0, 1.2); return { f, fl, z0: zf(fl - 1), z1: zf(fl), up: fl < 1 ? 0 : f.drop.x * (60 + 9 * fl) / u, s, g: 1 + s * far, bad, c: bad ? f.c.map(Math.round).join() : SKY, k: clamp(1.15 - f.drop.x, 0, 1) * (.35 + .65 * clamp(f.on.x, 0, 1)) }; });
+        const DB = B * HB, jf = Array.from({ length: b - a + 2 }, (_, n) => (a + n) % M), fine = clamp(r / 5.8, .55, 1), haze = shade(SKY, .16), job = shade(SKY, .3), WORST = rgb(ST[ST.length - 1].색).join();
+        const Q = F.map((f, i) => { const fl = N - i, bad = !(f.to.join() === GOOD.join() && Math.abs(f.c[0] - f.to[0]) < 3), s = clamp(f.s.x, 0, 1.2); return { f, fl, z0: zf(fl - 1), z1: zf(fl), up: fl < 1 ? 0 : f.drop.x * (60 + 9 * fl) / u, s, g: 1 + s * far, bad, red: bad && f.to.join() === WORST, c: bad ? f.c.map(Math.round).join() : SKY, k: clamp(1.15 - f.drop.x, 0, 1) * (.35 + .65 * clamp(f.on.x, 0, 1)) }; });
         const fr = (q, z, top) => X.ring(O, P, a, b, q.fl, z, top, q.g, q.up), bk = (q, z, top) => X.ring(O, P, b + 1, a + M - 1, q.fl, z, top, q.g, q.up), split = (i) => i < 0 || i >= A - 1 || Math.abs(Q[i].up - Q[i + 1].up) * u > .5 || Math.abs(Q[i].g - Q[i + 1].g) > .001 || Math.abs(Q[i].k - Q[i + 1].k) > .02;
         cx.save(); cx.globalCompositeOperation = 'lighter'; cx.lineJoin = 'round';
         {
-          const [bx, by] = P(0, 0, -DB - 5), w = rb / 45, hy = H * .85; let g = cx.createLinearGradient(0, by, 0, by - hy); g.addColorStop(0, 'rgba(90,205,255,.14)'); g.addColorStop(.35, 'rgba(80,190,255,.05)'); g.addColorStop(1, 'rgba(80,190,255,0)'); cx.fillStyle = g; for (const n of [1, .8, .6]) { cx.beginPath(); run(cx, [[bx - 30 * w * n, by], [bx - 46 * w * n, by - hy], [bx + 46 * w * n, by - hy], [bx + 30 * w * n, by]], true); cx.fill(); }
-          cx.save(); cx.translate(bx, by); cx.scale(1, SP); g = cx.createRadialGradient(0, 0, 0, 0, 0, 38 * w); g.addColorStop(0, 'rgba(170,240,255,.62)'); g.addColorStop(.35, 'rgba(90,205,255,.26)'); g.addColorStop(1, 'rgba(70,180,255,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 38 * w, 0, PI2); cx.fill(); cx.restore();
-          const pt = (R, t) => [bx + Math.cos(t) * R * w, by + Math.sin(t) * R * w * SP], arc = (R, t0, t1) => { const n = Math.max(2, Math.ceil((t1 - t0) * 14)); return Array.from({ length: n + 1 }, (_, i) => pt(R, t0 + (t1 - t0) * i / n)); }, on = yaw.x;
+          const [bx, by] = P(0, 0, -DB - 5), w = r, ri = 24.8 + (RO - 31) * .37, wide = (R) => ri + (R - 30) * (RO - ri) / 15, hy = H * .85; let g; for (const n of [1, .8, .6]) { const dy = n < 1 ? 0 : ri * w * SP; g = cx.createLinearGradient(0, by + dy, 0, by - hy); g.addColorStop(0, 'rgba(90,205,255,0)'); g.addColorStop(dy ? dy * 1.6 / (dy + hy) : .12, 'rgba(90,205,255,.12)'); g.addColorStop(.38, 'rgba(80,190,255,.05)'); g.addColorStop(1, 'rgba(80,190,255,0)'); cx.fillStyle = g; cx.beginPath(); cx.moveTo(bx - ri * 1.53 * w * n, by - hy); cx.lineTo(bx + ri * 1.53 * w * n, by - hy); cx.lineTo(bx + ri * w * n, by); cx.ellipse(bx, by, ri * w * n, dy, 0, 0, Math.PI); cx.closePath(); cx.fill(); }
+          cx.save(); cx.translate(bx, by); cx.scale(1, SP); g = cx.createRadialGradient(0, 0, 0, 0, 0, 38 * w); g.addColorStop(0, 'rgba(150,232,255,.34)'); g.addColorStop(.45, 'rgba(90,205,255,.2)'); g.addColorStop(1, 'rgba(70,180,255,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 38 * w, 0, PI2); cx.fill(); cx.restore();
+          const pt = (R, t) => [bx + Math.cos(t) * wide(R) * w, by + Math.sin(t) * wide(R) * w * SP], arc = (R, t0, t1) => { const n = Math.max(2, Math.ceil((t1 - t0) * 14)); return Array.from({ length: n + 1 }, (_, i) => pt(R, t0 + (t1 - t0) * i / n)); }, on = yaw.x;
           run(pen(SKY, .75, 1.5), arc(30, 0, PI2)); run(pen(SKY, .2, 5), arc(30, 0, PI2)); for (let i = 0; i < 90; i++) { const t = i / 90 * PI2 + on; run(pen(SKY, i % 15 ? .32 : .55), [pt(34, t), pt(i % 15 ? 35.4 : 37.4, t)]); }
           for (let i = 0; i < 3; i++) { const t = i * PI2 / 3 + on + .5, v = arc(40.5, t, t + 1.15); run(pen(SKY, .6, 2.2), v); run(pen(SKY, .16, 7), v); } run(pen(SKY, .22), arc(44, 0, PI2));
         }
+        { const p = fr(Q[A - 1], Q[A - 1].z0, true), t = fr(Q[N], Q[N].z1, false); cx.globalCompositeOperation = 'source-over'; band(p, t, 'rgba(32,46,60,.8)', Q[A - 1].k); cx.globalCompositeOperation = 'lighter'; }
         let from = A - 1; for (let i = A - 1; i >= 0; i--) {
-          const q = Q[i], { fl, z0, z1, s, c, k, bad } = q, deep = fl < 1, own = fl === 1 || fl === 2 || fl > 25, lo = fr(q, z0, true), hi = fr(q, z1, false), cap = split(i - 1), S1 = clamp(s, 0, 1), strong = Math.max(S1, bad ? .72 : deep ? .36 : 0), w = strong > .6 ? 1.5 : 1;
-          if (strong) band(lo, hi, bad || S1 > .3 ? shade(c, .4 + .1 * S1) : job, strong * k * (1 + .3 * S1)); run(pen(c, (.3 * fine + .6 * strong) * k, w), lo); if (cap || strong > .3) run(pen(c, (.3 + .6 * strong) * k, w), hi);
+          const q = Q[i], { fl, z0, z1, s, c, k, bad, red } = q, deep = fl < 1, own = fl === 1 || fl === 2 || fl > 25, lo = fr(q, z0, true), hi = fr(q, z1, false), cap = split(i - 1), S1 = clamp(s, 0, 1), strong = Math.max(S1, red ? .72 : bad ? .3 : 0), ls = Math.max(strong, bad ? .7 : 0), w = ls > .6 ? 1.5 : 1;
+          if (strong) band(lo, hi, red || S1 > .3 ? shade(c, .4 + .1 * S1) : job, strong * k); run(pen(c, (.3 * fine + .6 * ls) * k, w), lo); if (cap || (strong > .3 && !(Q[i - 1] && Q[i - 1].bad))) run(pen(c, (.3 + .6 * ls) * k, w), hi);
           run(pen(c, (.1 + .3 * S1 + .12 * strong) * k), bk(q, z0, true)); if (cap) run(pen(c, (.16 + .3 * S1) * k), bk(q, z1, false));
           if (S1 > .02) { const e = q.f.c.map((v) => Math.round((bad ? v : 150) + (255 - (bad ? v : 150)) * .55)).join(); run(pen(e, S1, 2.2), lo); run(pen(e, S1, 2.2), hi); run(pen(e, S1, 2), [lo[0], hi[0]]); run(pen(e, S1, 2), [lo[lo.length - 1], hi[hi.length - 1]]); run(pen(e, .55 * S1), bk(q, z1, false)); }
           if (fl > 2 && fl < 26) { const e = pen(c, (.13 * fine + .2 * strong) * k), v = fr(q, z0 + 1.25, true), t = fr(q, z0 + 1.7, true); for (let m = 0, l = -9; m + 1 < jf.length; m++) { const j = jf[m], o = X.zone(j); if (o === 'w' || o === 'e' || o === 'n') { if (l !== m - 1) e.moveTo(...v[m]); e.lineTo(...v[m + 1]); l = m; } else if (j > 31 && j < 37) run(pen(c, .34 * k), [t[m], t[m + 1]]); } }
@@ -3392,7 +3396,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
             const r0 = bk(q0, q0.z0, true), r1 = bk(q, z1, false); for (let m = 0; m < r0.length; m += 2) run(pen(SKY, .07 * k), [r0[m], r1[m]]); from = i - 1;
           }
         }
-        for (const [i, za, zb] of [[N - 1, 0, 10], [N - 2, 10, 15.2]]) for (const [x, y] of X.COL) { const q = Q[i], p0 = P(x * q.g, y * q.g, za + q.up), p1 = P(x * q.g, y * q.g, zb + q.up), near = x * sn + y * cs > 0, h = Math.max(1.6, r * .5), p = pen(WHITE, (near ? .85 : .22) * q.k, 1.2); for (const e of [-h, h]) run(p, [[p0[0] + e, p0[1]], [p1[0] + e, p1[1]]]); if (near) { cx.fillStyle = `rgba(${WHITE},${.2 * q.k})`; cx.fillRect(p0[0] - h, p1[1], h * 2, p0[1] - p1[1]); } }
+        for (const [i, za, zb] of [[N - 1, 0, 10], [N - 2, 10, 15.2]]) for (const [x, y] of X.COL) { const q = Q[i], p0 = P(x * q.g, y * q.g, za + q.up), p1 = P(x * q.g, y * q.g, zb + q.up), near = x * sn + y * cs > 0, h = Math.max(1.6, r * .5), p = pen(WHITE, (near ? .85 * fine : .22) * q.k, 1.2); for (const e of [-h, h]) run(p, [[p0[0] + e, p0[1]], [p1[0] + e, p1[1]]]); if (near) { cx.fillStyle = `rgba(${WHITE},${.2 * q.k})`; cx.fillRect(p0[0] - h, p1[1], h * 2, p0[1] - p1[1]); } }
         { const g = oval(ring, ring * .82, 0); cx.fillStyle = `rgba(${SKY},.07)`; cx.beginPath(); run(cx, g, true); cx.fill(); run(pen(SKY, .7, 1.4), g, true); run(pen(SKY, .24), oval(ring * 1.05, ring * .86, 0), true); }
         const top = Q[0], zt = top.z1 + top.up; {
           const t = .75 * top.k, sq = [[-11, -11], [11, -11], [11, 11], [-11, 11]], p = pen(SKY, t), w = pen('225,248,255', t, 1.4); run(p, sq.map(([x, y]) => P(x, y, zt + 1.6)), true); run(pen(SKY, t * .5), sq.map(([x, y]) => P(x, y, zt)), true); for (const [x, y] of sq) run(p, [P(x, y, zt), P(x, y, zt + 1.6)]);
@@ -3591,8 +3595,8 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
     const ext = (c, s) => { let w = 0, d = 0; for (const [x, y] of O) { w = Math.max(w, Math.abs(x * c - y * s)); d = Math.max(d, Math.abs(x * s + y * c)); } return [w, d]; };
     const ED = Math.max(...O.map(([x, y]) => Math.hypot(x, y)));
     const geo = () => {
-      const DB = B * HB, tall = (k) => (Z[N] + DB) * CP + ED * k * SP * 2.35 + 4, k = clamp(W * .64 / (2 * ED * (H - 16) / tall(1)), 1, 1.35), u = (H - 16) / tall(k);
-      return { u, r: u * k, foot: H - 8 - ED * u * k * SP * 1.3 - DB * u * CP, cx0: wrap.classList.contains('pop') ? W * .5 : W - 29 * u * k - 3 };
+      const DB = B * HB, u = (H - 16) / ((Z[N] + DB) * CP + ED * SP * 2.35 + 4);
+      return { u, r: u, foot: H - 8 - ED * u * SP * 1.3 - DB * u * CP, cx0: wrap.classList.contains('pop') ? W * .5 : W - 29 * u - 3 };
     };
     const held = () => jobs.findIndex((j) => j.id === keep);
     const set = (i, n) => { if (i === hot && n === many) return; hot = i; many = n; ho.t = jobs[i] ? 1 : 0; label(); const own = jobs[i] ? (n > 1 ? [at0] : jobs[i].fl) : []; F.forEach((f, k) => (f.s.t = own.includes(k) ? 1 : 0)); wake(); };
@@ -3757,14 +3761,14 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   const zlo = (i) => { const k = N - i - 1; return k < 0 ? k * HB : Z[k]; }, zhi = (i) => { const k = N - i; return k < 0 ? k * HB : Z[k]; }, ix = (f) => (f > 0 ? N - f : N - 1 - f), no = (i) => (i < N ? N - i : N - 1 - i);
 
   const cam0 = () => {
-    const S = .3, C = .954, tall = (k) => C * (Z[N] + DB + 5) + S * k * (ED + 45), k = clamp(W * .2 / (ED * (H - 44) / tall(1.5)), .8, 1.62), u = (H - 44) / tall(k);
-    return { cx: W / 2, r: u * k, u, S, y0: H - 20 - S * 45 * u * k - C * (DB + 5) * u, ring: 1 };
+    const S = .3, C = .954, u = Math.min((H - 44) / (C * (Z[N] + DB + 5) + S * (ED + 45)), W * (W < 440 ? .3 : .2) / ED);
+    return { cx: W / 2, r: u, u, S, y0: H - 20 - S * 45 * u - C * (DB + 5) * u, ring: 1 };
   };
   const thin = () => !host && W < 440, tight = () => !host && W < 620 && innerWidth < 1200;
   const pose = () => { const pl = planOf(), R = pl ? pl.R : ED * 1.04, hy = pl ? pl.hy : 17.6, S = Math.sin(EL0), C = Math.cos(EL0), hw = Math.max(40, Math.min((W - 40) / 2, (H - 74) / (2 * hy * S + WH * C) * R)), k = hw / R; return { l: 0, hw, cx: W / 2, cy: H / 2 + WH * C * k / 2 + 4, half: hy * k * S }; };
-  const note = () => (thin() ? 64 : W * (view && view.sim ? .425 : .41) + 14), noteY = () => clamp(H * .12, 34, 120);
+  const note = () => (thin() ? 64 : W * (view && view.sim ? .455 : .44) + 14), noteY = () => clamp(H * .12, 34, 120);
   const aim = (jump) => {
-    if (!view) return; const c = cam0(), k = thin() ? 8 / ED / c.r : Math.min(1, W * (view.sim ? .125 : .165) / ED / c.r), all = Z[N] + DB; rr.t = c.r * k; uu.t = c.u * (thin() ? 1 : k + (1 - k) * .42) * all / (all + GAP); xx.t = thin() ? 20 : W * (view.sim ? .28 : .235);
+    if (!view) return; const c = cam0(), k = thin() ? 8 / ED / c.r : Math.min(1, W * (view.sim ? .165 : .2) / ED / c.r), all = Z[N] + DB; rr.t = c.r * k; uu.t = c.u * (thin() ? 1 : k) * all / (all + GAP); xx.t = thin() ? 20 : W * (view.sim ? .28 : .23);
     const lo = .34 * 32 * rr.t + .94 * (DB + 5 + GAP / 2) * uu.t, tall = lo + .94 * (Z[N] + GAP / 2 + 3) * uu.t; if (tall > H - 36) uu.t *= (H - 36) / tall; yy.t = H - 14 - Math.max(0, H - 36 - tall) * .3 - .34 * 32 * rr.t - .94 * (DB + 5 + GAP / 2) * uu.t;
     if (jump) for (const s of [uu, yy, rr, xx]) { s.x = s.t; s.v = 0; }
   };
@@ -3826,7 +3830,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   };
   const rims = () => { const t = clamp(ez.x, 0, 1); fl.forEach((f, i) => { const k = Math.max(clamp(f.s.x, 0, 1) * t, clamp(f.h.x, 0, 1)); if (k < .05) return; const p = pen(paint(i).c || SKY, .8 * k, 1.5); run(p, rim(G.front, i, zlo(i), true)); run(p, rim(G.front, i, zhi(i), false)); }); };
   const nums = () => {
-    if (!view || host || view.sim || thin() || ez.x < .6) return; const L = [...fl.keys()].filter((i) => fl[i].s.t), few = L.length < 4; let last = 1e9; cx.textAlign = 'right'; cx.textBaseline = 'middle'; cx.font = `800 ${few ? 18 : 13.5}px Pretendard,"Malgun Gothic",sans-serif`; cx.fillStyle = `rgb(${tone()})`; cx.globalAlpha = clamp(ez.x * 3 - 1.8, 0, 1); for (const i of L.reverse()) { const y = (G.lo[i] + G.hi[i]) / 2; if (last - y < (few ? 19 : 14)) continue; last = y; cx.fillText(fno(no(i)), G.c.cx - G.w - 8, y); } cx.globalAlpha = 1; cx.textAlign = 'left';
+    if (!view || host || view.sim || thin() || ez.x < .6) return; const L = [...fl.keys()].filter((i) => fl[i].s.t), few = L.length < 4; let last = 1e9; cx.textAlign = 'right'; cx.textBaseline = 'middle'; const zf = Math.min(few ? 18 : 13.5, (G.c.cx - G.w - 12) / 2.05); if (zf < 11) { cx.textAlign = 'left'; return; } cx.font = `800 ${zf}px Pretendard,"Malgun Gothic",sans-serif`; cx.fillStyle = `rgb(${tone()})`; cx.globalAlpha = clamp(ez.x * 3 - 1.8, 0, 1); for (const i of L.reverse()) { const y = (G.lo[i] + G.hi[i]) / 2; if (last - y < (few ? 19 : 14)) continue; last = y; cx.fillText(fno(no(i)), G.c.cx - G.w - 8, y); } cx.globalAlpha = 1; cx.textAlign = 'left';
   };
   const lead = () => {
     const k = clamp(ez.x * 2 - 1, 0, 1) * (1 - clamp(out.x * 2, 0, 1)); if (!view || host || thin() || k < .02 || el.classList.contains('big')) return; const i = ix(view.main), y0 = (G.lo[i] + G.hi[i]) / 2, x0 = G.c.cx + G.w + 3, x1 = note() - 12, y1 = noteY() + 21, p = pen(tone(), .7 * k, 1.3); if (x1 - x0 < 8) return; run(p, [[x0, y0], [x0 + (x1 - x0) * .45, y0], [x0 + (x1 - x0) * .45, y1], [x1, y1]]); p.moveTo(x0 + 2.6, y0); p.arc(x0, y0, 2.6, 0, PI2);
@@ -4173,7 +4177,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
 
   const base = () => {
     const { c } = G, y = c.y0 + (DB + 5) * c.u * c.C + (ez.x > .01 ? GAP / 2 * clamp(ez.x, 0, 1) * c.u * c.C : 0), R = c.r * c.ring, k = 1 - (thin() ? 1 : .35) * clamp(ez.x, 0, 1); gx.clearRect(0, 0, W, H); gx.globalCompositeOperation = 'lighter'; gx.globalAlpha = k;
-    const g = gx.createLinearGradient(0, y, 0, y - H * .85); g.addColorStop(0, 'rgba(90,205,255,.14)'); g.addColorStop(.35, 'rgba(80,190,255,.05)'); g.addColorStop(1, 'rgba(80,190,255,0)'); gx.fillStyle = g; for (const q of [1, .8, .6]) { gx.beginPath(); gx.moveTo(c.cx - 30 * R * q, y); gx.lineTo(c.cx - 46 * R * q, y - H * .85); gx.lineTo(c.cx + 46 * R * q, y - H * .85); gx.lineTo(c.cx + 30 * R * q, y); gx.fill(); }
+    for (const q of [1, .8, .6]) { const dy = q < 1 ? 0 : 30 * R * Math.max(0, c.S), hy = H * .85, g = gx.createLinearGradient(0, y + dy, 0, y - hy); g.addColorStop(0, 'rgba(90,205,255,0)'); g.addColorStop(dy ? Math.min(.3, dy * 1.6 / (dy + hy)) : .12, 'rgba(90,205,255,.12)'); g.addColorStop(.38, 'rgba(80,190,255,.05)'); g.addColorStop(1, 'rgba(80,190,255,0)'); gx.fillStyle = g; gx.beginPath(); gx.moveTo(c.cx - 46 * R * q, y - H * .85); gx.lineTo(c.cx + 46 * R * q, y - H * .85); gx.lineTo(c.cx + 30 * R * q, y); gx.ellipse(c.cx, y, 30 * R * q, dy, 0, 0, Math.PI); gx.fill(); }
     gx.save(); gx.translate(c.cx, y); gx.scale(1, c.S); { const g = gx.createRadialGradient(0, 0, 0, 0, 0, 38 * R); g.addColorStop(0, 'rgba(170,240,255,.62)'); g.addColorStop(.35, 'rgba(90,205,255,.26)'); g.addColorStop(1, 'rgba(70,180,255,0)'); gx.fillStyle = g; gx.beginPath(); gx.arc(0, 0, 38 * R, 0, PI2); gx.fill(); } gx.restore();
     const arc = (r, a, b) => { const n = Math.max(2, Math.ceil((b - a) * 14)); return Array.from({ length: n + 1 }, (_, i) => { const w = a + (b - a) * i / n; return [c.cx + Math.cos(w) * r * R, y + Math.sin(w) * r * R * c.S]; }); }, tick = (p, a, r0, r1) => run(p, [[c.cx + Math.cos(a) * r0 * R, y + Math.sin(a) * r0 * R * c.S], [c.cx + Math.cos(a) * r1 * R, y + Math.sin(a) * r1 * R * c.S]]);
     run(pen(SKY, .75, 1.5), arc(30, 0, PI2)); run(pen(SKY, .2, 5), arc(30, 0, PI2)); const a = pen(SKY, .55), b = pen(SKY, .32); for (let i = 0; i < 90; i++) tick(i % 15 ? b : a, i / 90 * PI2 + spin * .1, 34, i % 15 ? 35.4 : 37.4);
