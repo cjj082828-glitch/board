@@ -85,10 +85,22 @@ body:not([data-tab="min"]) #minPage{display:none!important}
 .min-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding-top:10px;font-size:14px;color:var(--ink-2)}
 .min-k{margin-right:6px;color:var(--muted)}
 .min-top .cp{margin-left:auto;height:30px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--sunken);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.min-sh{margin:14px 0 4px;font-size:15.5px;font-weight:700;color:var(--ink)}
-.min-ol{margin:0;padding-left:26px;font-size:15px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
-.min-ol li{margin:3px 0;padding-left:2px}
-.min-ol li::marker{color:var(--accent);font-weight:700}
+.min-sh{margin:20px 0 2px;font-size:16px;font-weight:700;color:var(--accent)}
+.min-row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:4px 18px;padding:11px 0;border-top:1px solid var(--line)}
+.min-sh + .min-row{border-top:0}
+.min-k2{font-size:15.5px;font-weight:700;line-height:1.4;color:var(--ink);overflow-wrap:anywhere;word-break:keep-all}
+.min-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.min-tag{padding:1px 8px;border-radius:999px;background:var(--sunken);color:var(--ink-2);font-size:12.5px;font-weight:700;line-height:1.55;white-space:nowrap}
+.min-tag.ok{background:color-mix(in srgb,#2FA36B 22%,transparent);color:color-mix(in srgb,#2FA36B 62%,var(--ink))}
+.min-tag.go{background:color-mix(in srgb,var(--accent) 20%,transparent);color:color-mix(in srgb,var(--accent) 70%,var(--ink))}
+.min-tag.due{background:color-mix(in srgb,#E0762F 24%,transparent);color:color-mix(in srgb,#E0762F 60%,var(--ink))}
+.min-v{margin:0;padding:0;list-style:none;font-size:15px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere;word-break:keep-all}
+.min-v li{position:relative;padding-left:14px}.min-v li + li{margin-top:4px}
+.min-v li::before{content:"";position:absolute;left:2px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--muted)}
+.min-q{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:12px;line-height:1.5;white-space:nowrap}
+.min-my{margin-top:12px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:15px;line-height:1.6}
+.min-my b{display:block;margin-bottom:2px;color:var(--ink)}.min-my div{color:var(--ink-2)}
+@media (max-width:620px){.min-row{grid-template-columns:minmax(0,1fr);gap:6px}.min-k2w{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.min-tags{margin-top:0}}
 .tab-n.new{background:#FF5A5A;color:#1C0A0A}
 .tab[aria-selected="true"] .tab-n.new{background:#1C0A0A;color:#FF8A8A}
 .see-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -242,6 +254,7 @@ html.see-lock .toast{z-index:50;width:max-content;text-align:center}
 .rep-card:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
 .rep-date{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .rep-t{font-size:15.5px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.rep-kind{align-self:flex-start;width:max-content;max-width:100%;margin-bottom:12px}.rep-kind[hidden]{display:none}
 .rep-empty{margin:0;padding:18px;border:1px dashed var(--line);border-radius:var(--r-card);color:var(--ink-2);text-align:center}
 .rep-chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 .rep-chip{height:30px;padding:0 10px 0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -549,7 +562,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   </header>
 
   <nav class="tabs" id="tabs" hidden>
-    <div class="seg" role="tablist" aria-label="페이지"><button class="tab" role="tab" id="tabDay" type="button" aria-selected="true">오늘 업무</button><button class="tab" role="tab" id="tabFile" type="button" aria-selected="false">자료실<span class="tab-n" id="fileCount" hidden></span></button><button class="tab" role="tab" id="tabRep" type="button" aria-selected="false">보고서<span class="tab-n" id="repCount" hidden></span></button><button class="tab" role="tab" id="tabPow" type="button" aria-selected="false">정기보고서<span class="tab-n" id="powCount" hidden></span></button><button class="tab" role="tab" id="tabLog" type="button" aria-selected="false">수변전일지</button><button class="tab" role="tab" id="tabEq" type="button" aria-selected="false">주요설비</button><button class="tab" role="tab" id="tabSee" type="button" aria-selected="false">보기<span class="tab-n new" id="seeNew" hidden>새</span></button><button class="tab" role="tab" id="tabMin" type="button" aria-selected="false">회의록</button></div>
+    <div class="seg" role="tablist" aria-label="페이지"><button class="tab" role="tab" id="tabDay" type="button" aria-selected="true">오늘 업무</button><button class="tab" role="tab" id="tabFile" type="button" aria-selected="false">자료실<span class="tab-n" id="fileCount" hidden></span></button><button class="tab" role="tab" id="tabRep" type="button" aria-selected="false">보고서<span class="tab-n" id="repCount" hidden></span></button><button class="tab" role="tab" id="tabLog" type="button" aria-selected="false">수변전일지</button><button class="tab" role="tab" id="tabEq" type="button" aria-selected="false">주요설비</button><button class="tab" role="tab" id="tabSee" type="button" aria-selected="false">보기<span class="tab-n new" id="seeNew" hidden>새</span></button><button class="tab" role="tab" id="tabMin" type="button" aria-selected="false">회의록</button></div>
     <button class="btn sm" id="repSel" type="button" hidden>선택 삭제</button><button class="btn sm del" id="repSelDel" type="button" hidden disabled>골라 줘</button>
     <button class="out" id="logout" type="button">로그아웃</button>
   </nav>
@@ -566,6 +579,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   <p class="state" id="state">업무판을 불러오는 중…</p>
 
   <section class="reports" id="repPage">
+    <div class="seg rep-kind" id="repKind" role="tablist" aria-label="보고서 분류"><button class="tab" role="tab" id="tabGen" type="button" aria-selected="true">일반보고서<span class="tab-n" id="genCount" hidden></span></button><button class="tab" role="tab" id="tabPow" type="button" aria-selected="false">정기보고서<span class="tab-n" id="powCount" hidden></span></button></div>
     <div class="find-box" id="repFindBox" role="search" hidden><input type="search" class="find" id="repFind" placeholder="보고서 검색" aria-label="보고서 검색" autocomplete="off" spellcheck="false" enterkeyhint="search"><span class="find-n" id="repFindN" aria-live="polite"></span></div>
     <div class="rep-list" id="repList"></div>
     <div class="deck" id="deck" hidden>
@@ -578,7 +592,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   </section>
 
   <section class="reports" id="filePage">
-    <div class="find-box" id="fileFindBox" role="search" hidden><input type="search" class="find" id="fileFind" placeholder="자료실 검색 (파일명 · 내용)" aria-label="자료실 검색" autocomplete="off" spellcheck="false" enterkeyhint="search"><span class="find-n" id="fileFindN" aria-live="polite"></span></div>
+    <div class="find-box" id="fileFindBox" role="search" hidden><input type="search" class="find" id="fileFind" placeholder="자료실 파일명, 내용 검색" aria-label="자료실 검색" autocomplete="off" spellcheck="false" enterkeyhint="search"><span class="find-n" id="fileFindN" aria-live="polite"></span></div>
     <div class="file-cols">
       <div class="file-list" id="fileList"></div>
       <aside class="file-tbm"><div class="fb-h"><span class="fb-t">TBM 회의록</span><span class="fb-m">매일 아침 올라옴</span></div><div id="tbmFiles"></div></aside>
@@ -1357,10 +1371,10 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const was = document.body.dataset.tab;
     document.body.dataset.tab = tab;
     if (was && was !== tab) toTop();
-    $('tabDay').setAttribute('aria-selected', String(tab === 'day')); $('tabRep').setAttribute('aria-selected', String(tab === 'rep')); $('tabFile').setAttribute('aria-selected', String(tab === 'file')); $('tabPow').setAttribute('aria-selected', String(tab === 'pow')); $('tabLog').setAttribute('aria-selected', String(tab === 'log')); $('tabEq').setAttribute('aria-selected', String(tab === 'eq')); $('tabSee').setAttribute('aria-selected', String(tab === 'see')); $('tabMin').setAttribute('aria-selected', String(tab === 'min'));
+    $('tabDay').setAttribute('aria-selected', String(tab === 'day')); $('tabRep').setAttribute('aria-selected', String(tab === 'rep' || tab === 'pow')); $('tabGen').setAttribute('aria-selected', String(tab === 'rep')); $('tabFile').setAttribute('aria-selected', String(tab === 'file')); $('tabPow').setAttribute('aria-selected', String(tab === 'pow')); $('tabLog').setAttribute('aria-selected', String(tab === 'log')); $('tabEq').setAttribute('aria-selected', String(tab === 'eq')); $('tabSee').setAttribute('aria-selected', String(tab === 'see')); $('tabMin').setAttribute('aria-selected', String(tab === 'min'));
     try { localStorage.setItem('mb_tab', tab); } catch (e) {}
     if ((was === 'rep' && tab === 'pow') || (was === 'pow' && tab === 'rep')) { sel.clear(); selMode = false; if (repOpen) { repOpen = null; repDoc = null; if (subs.rep) { subs.rep(); subs.rep = null; } } }
-    if (tab === 'rep' || tab === 'pow') renderReports();
+    if (tab === 'rep' || tab === 'pow') { mem('mb_repkind', tab); renderReports(); }
     if (tab === 'file') renderFiles();
     if (tab === 'log') renderLog();
     if (was === 'see' && tab !== 'see') { seeFullOff(); seeView.pen(false); }
@@ -1371,6 +1385,20 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
 
   let minDates, minMeta = {}; const minDocs = {}; let minDay = '';
   async function minGet(d) { const s = await ref('min_' + d).get(); const x = s.exists ? s.data() : null; return x && typeof x.v === 'string' ? await dec(x.v) : null; }
+  const MINQ = /\s*\(([^()]*(?:추정|녹음 흐림|녹음 불명확)[^()]*)\)/g;
+  function minRows(items) {
+    const out = [];
+    for (const t of arr(items)) {
+      if (t && typeof t === 'object') { out.push({ k: t.k || '', st: t.st || '', due: t.due || '', who: t.who || '', v: arr(t.v).map(String) }); continue; }
+      const x = String(t), i = x.indexOf(' : '), k = i > 0 && i < 30 ? x.slice(0, i) : '', v = k ? x.slice(i + 3) : x, last = out[out.length - 1];
+      if (last && k && last.k === k) last.v.push(v); else out.push({ k, st: '', due: '', who: '', v: [v] });
+    }
+    return out;
+  }
+  function minLine(t) {
+    const li = el('li'), q = []; const x = String(t).replace(MINQ, (_, a) => { q.push(a); return ''; });
+    marked(li, x); [...new Set(q)].forEach((a) => li.append(el('span', 'min-q', a))); return li;
+  }
   function minText(m) {
     const d = isDate(m.date) ? m.date.replace(/-/g, '. ') + '.(' + dow(m.date) + ')' : '';
     const out = [m.title || '회의록'];
@@ -1378,7 +1406,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (when) out.push(' - 일시 : ' + when);
     if (m.place) out.push(' - 장소 : ' + m.place);
     if (m.who) out.push(' - 참석 : ' + m.who);
-    arr(m.sections).forEach((x, i) => { out.push('', (i + 1) + '. ' + (x.h || '')); arr(x.items).forEach((t, j) => out.push('  ' + (j + 1) + ') ' + t)); });
+    arr(m.sections).forEach((x, i) => { out.push('', (i + 1) + '. ' + (x.h || '')); minRows(x.items).forEach((r, j) => { const tail = [r.st, r.due && '기한 ' + r.due, r.who && '담당 ' + r.who].filter(Boolean).join(', '); if (!r.k) { r.v.forEach((t) => out.push('  - ' + t)); return; } out.push('  ' + (j + 1) + ') ' + r.k + (tail ? ' : ' + tail : '')); r.v.forEach((t) => out.push('     - ' + t)); }); });
     return out.join('\n');
   }
   function drawMin(body, m) {
@@ -1387,9 +1415,20 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const top = el('div', 'min-top');
     for (const [k, v] of [['장소', m.place], ['참석', m.who]]) if (v) { const sp = el('span'); sp.append(el('span', 'min-k', k), v); top.append(sp); }
     const b = copyBtn(minText(m)); b.title = '회의록 글 통째 복사'; top.append(b); body.append(top);
+    const my = arr(m.sections).flatMap((x) => minRows(x.items)).filter((r) => m.me && r.who.includes(String(m.me).split(' ')[0]));
+    if (my.length) { const bx = el('div', 'min-my'); bx.append(el('b', null, m.me + ' 담당')); my.forEach((r) => bx.append(el('div', null, [r.k, r.due && '기한 ' + r.due, r.st].filter(Boolean).join(' — ')))); body.append(bx); }
     for (const x of arr(m.sections)) {
       body.append(el('h3', 'min-sh', x.h || ''));
-      const ol = el('ol', 'min-ol'); arr(x.items).forEach((t) => ol.append(marked(el('li'), String(t)))); body.append(ol);
+      for (const r of minRows(x.items)) {
+        const row = el('div', 'min-row'), kw = el('div', 'min-k2w'), tg = el('div', 'min-tags'), ul = el('ul', 'min-v');
+        if (r.k) kw.append(el('div', 'min-k2', r.k)); else row.style.gridTemplateColumns = 'minmax(0,1fr)';
+        if (r.st) tg.append(el('span', 'min-tag ' + (r.st === '완료' ? 'ok' : 'go'), r.st));
+        if (r.due) tg.append(el('span', 'min-tag due', '기한 ' + r.due));
+        if (r.who) tg.append(el('span', 'min-tag', r.who));
+        if (tg.childNodes.length) kw.append(tg);
+        r.v.forEach((t) => ul.append(minLine(t)));
+        if (kw.childNodes.length) row.append(kw); row.append(ul); body.append(row);
+      }
     }
   }
   async function fillMin(body, d, at) {
@@ -1410,7 +1449,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     const d = minDay || minDates[0], i = minDates.indexOf(d), mt = minMeta[d] || {};
     dayTxt($('minDay'), d); $('minPrev').disabled = i >= minDates.length - 1; $('minNext').disabled = i <= 0; $('minNew').style.visibility = i ? '' : 'hidden';
     const card = el('article', 'min-card'), head = el('div', 'min-h'), body = el('div', 'min-b');
-    head.append(el('span', 'min-t', mt.title || md(d) + ' (' + dow(d) + ') 회의록'), el('span', 'min-m', [md(d) + ' (' + dow(d) + ')', mt.time, mt.src].filter(Boolean).join(' · ')));
+    head.append(el('span', 'min-t', mt.title || md(d) + ' (' + dow(d) + ') 회의록'), el('span', 'min-m', [mt.time].filter(Boolean).join(' · ')));
     card.append(head, body); box.append(card); fillMin(body, d, mt.at);
   }
   function minGo(d) { if (!d || !arr(minDates).includes(d)) return; minDay = d === minDates[0] ? '' : d; renderMin(); }
@@ -2289,15 +2328,16 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
   const per = (r) => { const g = r.reg ? String(r.reg) : ''; return g === '일일' ? '일간' : g; };
   const grp = (r) => { const g = r.grp ? String(r.grp) : ''; return g ? (g === '참고' ? '참고 자료' : g) : (r.reg ? '전력' : ''); };
   const perKey = (g) => 'mb_repsub' + (g === '전력' ? '' : ':' + g);
-  function repCounts() { const p = repIndex.filter((r) => grp(r)).length, g = repIndex.length - p; $('repCount').hidden = !g; $('repCount').textContent = g; $('powCount').hidden = !p; $('powCount').textContent = p; }
+  function repCounts() { const p = repIndex.filter((r) => grp(r)).length, g = repIndex.length - p; $('repCount').hidden = !repIndex.length; $('repCount').textContent = repIndex.length; $('genCount').hidden = !g; $('genCount').textContent = g; $('powCount').hidden = !p; $('powCount').textContent = p; }
   function renderReports() {
+    $('repKind').hidden = !!repOpen;
     if (repOpen) { renderDeck(); return; }
     $('deck').hidden = true;
     const box = $('repList'); box.hidden = false; box.replaceChildren();
     const tab = document.body.dataset.tab === 'pow' ? 'pow' : 'rep', inp = $('repFind'), q = findWords(findQ[tab]);
     $('repFindBox').hidden = !repIndex.length; $('repFindN').textContent = '';
     if (inp.value !== findQ[tab]) inp.value = findQ[tab];
-    inp.placeholder = tab === 'pow' ? '정기보고서 검색 (전체 분류 · 내용)' : '보고서 검색 (제목 · 내용)'; inp.setAttribute('aria-label', tab === 'pow' ? '정기보고서 검색' : '보고서 검색');
+    inp.placeholder = tab === 'pow' ? '정기보고서 제목, 내용 검색' : '보고서 제목, 내용 검색'; inp.setAttribute('aria-label', tab === 'pow' ? '정기보고서 검색' : '보고서 검색');
     if (!repIndex.length) { selMode = false; sel.clear(); selBar(); box.append(el('p', 'rep-empty', '아직 올린 보고서가 없어. 정리해 달라고 하면 여기에 올려둘게.')); return; }
     const card = (r, i, snip) => {
       const id = String(r.id), w = el('div', 'rep-item' + (selMode ? ' sel-mode' : '') + (sel.has(id) ? ' on' : '')); w.dataset.id = id;
@@ -2382,6 +2422,7 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     repOpen = id; repDoc = null; slideAt = 0;
     if (subs.rep) subs.rep();
     subs.rep = sub('rep_' + id, (v) => { if (repOpen !== id) return; repDoc = v || null; renderDeck(); });
+    $('repKind').hidden = true;
     renderDeck();
   }
   function closeReport() { repOpen = null; repDoc = null; if (subs.rep) { subs.rep(); subs.rep = null; } renderReports(); }
@@ -2614,9 +2655,10 @@ body.kb-guess .wrap{padding-bottom:calc(50vh + 100px)}
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(growEdge);
     $('edgeText').addEventListener('blur', saveEdge);
     $('edgeFill').addEventListener('click', () => { if (!checks.edge) return; delete checks.edge; pushChecks(); renderEdge(); });
-    $('tabRep').addEventListener('click', () => { if (document.body.dataset.tab === 'rep' && repOpen) { closeReport(); toTop(); } else setTab('rep'); });
+    $('tabRep').addEventListener('click', () => { const t = document.body.dataset.tab; if (t === 'rep' || t === 'pow') { if (repOpen) { closeReport(); toTop(); } } else setTab(mem('mb_repkind') === 'pow' ? 'pow' : 'rep'); });
+    $('tabGen').addEventListener('click', () => setTab('rep'));
     $('tabFile').addEventListener('click', () => setTab('file'));
-    $('tabPow').addEventListener('click', () => { if (document.body.dataset.tab === 'pow' && repOpen) { closeReport(); toTop(); } else setTab('pow'); });
+    $('tabPow').addEventListener('click', () => setTab('pow'));
     $('tabLog').addEventListener('click', () => setTab('log'));
     $('logPrev').addEventListener('click', () => { logDate = logAdd(logDate || kstToday(), -1); renderLog(); });
     $('logNext').addEventListener('click', () => { const n = logAdd(logDate || kstToday(), 1); if (n <= kstToday()) { logDate = n; renderLog(); } });
