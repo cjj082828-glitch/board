@@ -522,9 +522,11 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
 @media (max-width:1079.9px){.mail-panel .x{width:44px;height:44px;margin:-8px -8px -8px auto}.mail-h .cp,.mail-h .btn{height:44px}}
 @media (min-width:1080px){
   body{--mail-w:min(420px,30vw)}
-  .mail-btn{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:7px;height:42px;margin:0;padding:0 14px}
+  .dock{--dk:calc(50% - 430px)}
+  body.mail-on .dock{--dk:max(calc(50% - 430px),calc(var(--mail-w) + 28px))}
+  .mail-btn{position:absolute;left:calc(var(--dk) - 12px);translate:-100% 0;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:7px;height:42px;margin:0;padding:0 14px}
   .mail-btn .tab-n{position:static;padding:1px 7px}
-  .mail-panel{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));width:var(--mail-w)}
+  .mail-panel{position:absolute;left:calc(var(--dk) - 12px - var(--mail-w));bottom:calc(72px + env(safe-area-inset-bottom,0px));width:var(--mail-w)}
   .mail-panel #mails{max-height:min(62vh,600px)}
   body.mail-on .dock-in{margin-left:max(calc(50% - 430px),calc(var(--mail-w) + 12px))}
   body.mail-on .wrap{padding-bottom:calc(170px + min(62vh,600px))}
