@@ -515,7 +515,20 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
 .dock-h .aside{margin-left:auto}
 .dock .msgs{display:flex;flex-direction:column;gap:8px;min-height:120px;max-height:min(52vh,440px);overflow-y:auto;padding:10px;border-radius:10px;background:var(--sunken)}
 .dock .msgs[hidden]{display:none}
-.dock-h .tab{height:28px;white-space:nowrap}.dock-h .seg{padding:3px}
+.mail-btn{position:relative;flex:none;height:44px;min-width:46px;margin:-1px 0;padding:0 8px;white-space:nowrap}
+.mail-btn .tab-n{position:absolute;top:-7px;right:-7px;padding:0 6px;background:var(--accent);color:var(--accent-ink)}
+.mail-btn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.mail-panel .x{margin-left:auto}
+@media (max-width:1079.9px){.mail-panel .x{width:44px;height:44px;margin:-8px -8px -8px auto}.mail-h .cp,.mail-h .btn{height:44px}}
+@media (min-width:1080px){
+  body{--mail-w:min(420px,30vw)}
+  .mail-btn{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:7px;height:42px;margin:0;padding:0 14px}
+  .mail-btn .tab-n{position:static;padding:1px 7px}
+  .mail-panel{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));width:var(--mail-w)}
+  .mail-panel #mails{max-height:min(62vh,600px)}
+  body.mail-on .dock-in{margin-left:max(calc(50% - 430px),calc(var(--mail-w) + 12px))}
+  body.mail-on .wrap{padding-bottom:calc(170px + min(62vh,600px))}
+}
 .mail-row{flex:none;display:flex;flex-direction:column;gap:2px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit;text-align:left;cursor:pointer}
 .mail-row:hover{border-color:color-mix(in srgb,var(--ink-2) 45%,var(--line))}
 .mail-t{font-size:15.5px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
@@ -679,13 +692,17 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
     <div class="drop" id="drop" hidden><div>놓으면 메모에 첨부</div></div>
     <div class="dock" id="dock">
       <div class="dock-in">
+        <div class="dock-panel mail-panel" id="mailPanel" role="region" aria-label="메일" hidden>
+          <div class="dock-h"><h2 class="plate">메일</h2><button class="x" id="mailClose" type="button" aria-label="닫기">×</button></div>
+          <div class="msgs" id="mails"></div>
+        </div>
         <div class="dock-panel" id="dockPanel" hidden>
-          <div class="dock-h"><h2 class="plate">메모</h2><div class="seg" role="tablist" aria-label="메모 창 보기"><button class="tab" role="tab" id="dockMemo" type="button" aria-selected="true">메모</button><button class="tab" role="tab" id="dockMail" type="button" aria-selected="false">메일</button></div><span class="aside" id="chatState"><span class="lamp"></span><span>연결 확인 중</span></span><button class="x" id="dockClose" type="button" aria-label="접기">×</button></div>
+          <div class="dock-h"><h2 class="plate">메모</h2><span class="aside" id="chatState"><span class="lamp"></span><span>연결 확인 중</span></span><button class="x" id="dockClose" type="button" aria-label="접기">×</button></div>
           <div class="msgs" id="msgs" aria-live="polite"></div>
-          <div class="msgs" id="mails" hidden></div>
         </div>
         <div class="att-tray" id="attTray" hidden></div>
         <form class="chat-form" id="chatForm" autocomplete="off">
+          <button class="btn mail-btn" id="mailBtn" type="button" aria-expanded="false" aria-controls="mailPanel">메일<span class="tab-n" id="mailN" hidden></span></button>
           <span class="lamp" id="dockLamp"></span>
           <textarea id="chatText" rows="1" maxlength="2000" placeholder="메모" aria-label="메모"></textarea>
           <span class="dock-new" id="dockNew" hidden>새 글</span>
@@ -1115,14 +1132,20 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
   const replyCount = () => chatMsgs.filter((m) => m.from === 'claude').length;
   const dockOpen = () => !$('dockPanel').hidden;
   function paintNew() { const n = seenReplies < 0 ? 0 : replyCount() - seenReplies; $('dockNew').hidden = n <= 0; $('dockNew').textContent = '새 글 ' + n; }
-  const chatOn = () => dockOpen() && !$('msgs').hidden;
-  function openDock() { if (dockOpen()) return; $('dockPanel').hidden = false; dockTab(false); }
-  function dockTab(mail) {
-    $('msgs').hidden = mail; $('mails').hidden = !mail;
-    $('dockMemo').setAttribute('aria-selected', String(!mail)); $('dockMail').setAttribute('aria-selected', String(mail));
-    if (mail) { mailId = ''; renderMails(); $('mails').scrollTop = 0; return; }
-    seenReplies = replyCount(); paintNew(); const b = $('msgs'); b.scrollTop = b.scrollHeight;
+  function openDock() {
+    if (dockOpen()) return;
+    if (!MAIL_WIDE.matches) setMail(false);
+    $('dockPanel').hidden = false; seenReplies = replyCount(); paintNew(); const b = $('msgs'); b.scrollTop = b.scrollHeight;
   }
+  const MAIL_WIDE = matchMedia('(min-width:1080px)'), mailOpen = () => !$('mailPanel').hidden;
+  function setMail(on) {
+    if (on === mailOpen()) return;
+    if (on && !MAIL_WIDE.matches) { $('chatText').blur(); closeDock(); }
+    const back = !on && $('mailPanel').contains(document.activeElement);
+    $('mailPanel').hidden = !on; document.body.classList.toggle('mail-on', on); $('mailBtn').setAttribute('aria-expanded', String(on));
+    if (on) { mailId = ''; renderMails(); $('mails').scrollTop = 0; } else if (back) $('mailBtn').focus({ preventScroll: true });
+  }
+  function pickMail(on) { setMail(on); if (MAIL_WIDE.matches) try { localStorage.setItem('mb_mailopen', on ? '1' : ''); } catch (e) {} }
   let mails = null, mailId = '';
   function renderMails() {
     const box = $('mails'), m = arr(mails).find((x) => x.id === mailId), pick = (id) => { mailId = id; renderMails(); box.scrollTop = 0; };
@@ -1242,7 +1265,7 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
     typingEl = waiting ? el('div', 'typing', typingText()) : null;
     if (typingEl) box.append(typingEl);
     if (atBottom || waiting) box.scrollTop = box.scrollHeight;
-    if (chatOn()) seenReplies = replyCount();
+    if (dockOpen()) seenReplies = replyCount();
     paintNew();
     if (document.body.dataset.tab === 'see') renderSeeChat();
   }
@@ -1346,7 +1369,6 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
     noteSend();
     const cd = kstToday();
     $('chatText').value = ''; growChat();
-    if (dockOpen() && !chatOn()) dockTab(false);
     waitingSince = Date.now();
     if (!attPending.length) { append('chat_' + cd, { id: uid(), from: 'me', text: v, at: nowIso() }).catch(writeFailed); renderChat(); setTimeout(renderChat, 301000); return; }
     const items = attPending; attPending = []; renderTray();
@@ -2744,7 +2766,7 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
     $('slides').addEventListener('click', backToList);
     subs.repIndex = sub('rep_index', (v) => { repIndex = arr(v && v.list); repCounts(); if (['rep', 'pow'].includes(document.body.dataset.tab) && !repOpen) renderReports(); });
     subs.itemx = sub('itemx', (v) => { itemx = (v && v.map) || {}; renderTasks(); });
-    subs.mails = sub('mails', (v) => { mails = arr(v && v.list).filter((x) => x && x.id).sort((a, b) => String(b.date + b.at).localeCompare(String(a.date + a.at))); if (!$('mails').hidden) renderMails(); });
+    subs.mails = sub('mails', (v) => { mails = arr(v && v.list).filter((x) => x && x.id).sort((a, b) => String(b.date + b.at).localeCompare(String(a.date + a.at))); $('mailN').hidden = !mails.length; $('mailN').textContent = mails.length; if (mailOpen()) renderMails(); });
     subs.files = sub('files', (v) => { fileIdx = arr(v && v.list); $('fileCount').hidden = !fileIdx.length; $('fileCount').textContent = fileIdx.length; if (document.body.dataset.tab === 'file') renderFiles(); });
     subs.seeIndex = sub('see_index', (v) => { seeDates = arr(v && v.dates).filter(isDate).sort().reverse(); if (document.body.dataset.tab === 'see') renderSee(); });
     seeSubToday(); setInterval(() => { seeSubToday(); }, 60000);
@@ -2815,7 +2837,7 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
       const fitDock = () => {
         const kb = vv.scale > 1.05 ? 0 : Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
         $('dock').style.bottom = kb > 60 ? kb + 'px' : '';
-        $('msgs').style.maxHeight = $('mails').style.maxHeight = kb > 60 ? Math.max(90, Math.round(vv.height - 190)) + 'px' : '';
+        $('msgs').style.maxHeight = kb > 60 ? Math.max(90, Math.round(vv.height - 190)) + 'px' : '';
       };
       vv.addEventListener('resize', fitDock); vv.addEventListener('scroll', fitDock);
       vv.addEventListener('resize', () => setTimeout(fieldUp, 60));
@@ -2835,20 +2857,19 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
     const visH = () => (window.visualViewport ? visualViewport.height : innerHeight);
     const editing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('input[type=text],textarea') && !a.readOnly); };
     let fullH = visH();
-    function dockHome() { const d = $('dock'); if (document.body.classList.contains('kb-dock')) { document.body.classList.remove('kb-dock'); d.style.bottom = ''; } d.style.top = ''; $('msgs').style.maxHeight = $('mails').style.maxHeight = $('mails').style.height = ''; }
+    function dockHome() { const d = $('dock'); if (document.body.classList.contains('kb-dock')) { document.body.classList.remove('kb-dock'); d.style.bottom = ''; } d.style.top = ''; $('msgs').style.maxHeight = ''; }
     function kbGuessOff() { if (!document.body.classList.contains('kb-guess')) return; document.body.classList.remove('kb-guess'); dockHome(); }
     function kbGuessCheck() {
       if (!editing() || !matchMedia('(pointer: coarse)').matches || innerWidth >= 760) return;
       if (visH() < fullH - 100) { kbGuessOff(); return; }
       document.body.classList.add('kb-guess');
-      const lim = Math.round(innerHeight * (1 - KB_GUESS)), d = $('dock'), mail = !$('mails').hidden, m = $(mail ? 'mails' : 'msgs');
+      const lim = Math.round(innerHeight * (1 - KB_GUESS)), d = $('dock'), m = $('msgs');
       if (d.contains(document.activeElement)) {
         const first = !document.body.classList.contains('kb-dock'), tail = m.scrollHeight - m.scrollTop - m.clientHeight;
-        document.body.classList.add('kb-dock'); d.style.bottom = '0px'; d.style.top = '0px'; m.style.maxHeight = 'none'; m.style.height = '';
+        document.body.classList.add('kb-dock'); d.style.bottom = '0px'; d.style.top = '0px'; m.style.maxHeight = 'none';
         const box = d.firstElementChild, room = Math.round(innerHeight * (1 - KB_DOCK)) - 10 - box.getBoundingClientRect().bottom + m.getBoundingClientRect().height;
-        const mh = $('msgs').style.maxHeight = $('mails').style.maxHeight = Math.max(80, Math.round(room)) + 'px';
-        if (mail) m.style.height = mh;
-        else m.scrollTop = m.scrollHeight - (first ? 0 : m.clientHeight + tail);
+        m.style.maxHeight = Math.max(80, Math.round(room)) + 'px';
+        m.scrollTop = m.scrollHeight - (first ? 0 : m.clientHeight + tail);
       } else { dockHome(); fieldUp(); }
     }
     if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!editing()) fullH = visH(); else if (visH() < fullH - 100) kbGuessOff(); });
@@ -2890,11 +2911,18 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
     window.addEventListener('dragover', (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = dropOn() ? 'copy' : 'none'; });
     window.addEventListener('dragleave', (e) => { if (!hasFiles(e)) return; if (--dragN <= 0) { dragN = 0; $('drop').hidden = true; } });
     window.addEventListener('drop', async (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragN = 0; $('drop').hidden = true; if (!dropOn()) return; for (const f of Array.from(e.dataTransfer.files)) await attach(f); });
-    $('dockMemo').addEventListener('click', () => dockTab(false));
-    $('dockMail').addEventListener('click', () => { $('chatText').blur(); dockTab(true); });
+    $('mailBtn').addEventListener('click', () => pickMail(!mailOpen()));
+    $('mailClose').addEventListener('click', () => pickMail(false));
+    MAIL_WIDE.addEventListener('change', () => { if (!MAIL_WIDE.matches && dockOpen()) setMail(false); });
+    document.addEventListener('focusin', (e) => { if (!MAIL_WIDE.matches && mailOpen() && e.target.matches('.wrap input[type=text],.wrap textarea')) setMail(false); });
+    try { if (MAIL_WIDE.matches && localStorage.getItem('mb_mailopen')) setMail(true); } catch (e) {}
     $('dockClose').addEventListener('click', () => { closeDock(); $('chatText').blur(); });
     document.addEventListener('pointerdown', (e) => { if (dockOpen() && !$('dock').contains(e.target)) closeDock(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dockOpen()) { closeDock(); $('chatText').blur(); } });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (dockOpen() && !$('mailPanel').contains(document.activeElement)) { closeDock(); $('chatText').blur(); e.preventDefault(); }
+      else if (mailOpen() && !editing()) { e.preventDefault(); pickMail(false); }
+    });
     document.addEventListener('focusout', () => setTimeout(() => { if (deferred && !tasksBusy()) renderTasks(); }, 0));
     $('tbmForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -4828,7 +4856,7 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
     if (j) { if (!(pin && view.id === j.id)) go(ofJob(j), true); else if (e.detail < 2) free(); } else if (pin) go(null);
   });
   const free = () => { const n = document.querySelector('.item:hover'), j = n && I.jobs()[I.at(n)]; go(null); want = j ? j.id : ''; };
-  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || !W || !view || host || win || !document.getElementById('dockPanel').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && document.activeElement.type !== 'checkbox') return; free(); }, true);
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || !W || !view || host || win || !document.getElementById('dockPanel').hidden || !document.getElementById('mailPanel').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && document.activeElement.type !== 'checkbox') return; free(); }, true);
   const floorAt = (e) => {
     const q = cv.getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top, { lo, hi } = G || {}; if (!G) return -1;
     for (const [X, Y, front, from, to] of [[G.X, G.Y, G.front, 0, N], [G.XD, G.YD, G.frontD, N, A]]) for (let n = 0; n < front.length - 1; n++) { const a = front[n], b = front[n + 1]; if ((x - X[a]) * (x - X[b]) > 0 || X[a] === X[b]) continue; const d = Y[a] + (Y[b] - Y[a]) * (x - X[a]) / (X[b] - X[a]); for (let i = from; i < to; i++) if (y <= lo[i] + d && y >= hi[i] + d) return i; } return -1;
@@ -5045,8 +5073,8 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
   const build = () => { yard = X9.swap(yard); try { B.draw(); } finally { yard = X9.swap(yard); } };
 
   let seen = ''; const measure = () => {
-    const tabs = document.getElementById('tabs'), dock = document.getElementById('dock'), panel = document.getElementById('dockPanel'), vh = document.documentElement.clientHeight, w = WIDE.matches, key = w ? innerWidth + 'x' + vh : 'p' + innerWidth; if (key === seen) return; seen = key;
-    const dh = Math.round(dock ? dock.offsetHeight - (panel.hidden ? 0 : panel.offsetHeight + 10) : 0), top = Math.round((parseFloat(getComputedStyle(tabs).top) || 0) + tabs.offsetHeight), y = host.getBoundingClientRect().top + scrollY, set = (k, v) => document.body.style.setProperty(k, v + 'px');
+    const tabs = document.getElementById('tabs'), dock = document.getElementById('dock'), flow = ['dockPanel', 'mailPanel'].map((i) => document.getElementById(i)).filter((n) => !n.hidden && getComputedStyle(n).position !== 'absolute'), vh = document.documentElement.clientHeight, w = WIDE.matches, key = w ? innerWidth + 'x' + vh : 'p' + innerWidth; if (key === seen) return; seen = key;
+    const dh = Math.round(dock ? flow.reduce((h, n) => h - n.offsetHeight - 10, dock.offsetHeight) : 0), top = Math.round((parseFloat(getComputedStyle(tabs).top) || 0) + tabs.offsetHeight), y = host.getBoundingClientRect().top + scrollY, set = (k, v) => document.body.style.setProperty(k, v + 'px');
     set('--eq-dock', dh); if (w) set('--eq-flt', $('#eqFlt').offsetHeight + 1); set('--eq-top', w ? 0 : top); set('--eq-h', Math.round(w ? Math.max(420, vh - y - dh - 8) : clamp(vh - top - dh - 170, 300, 500)));
   };
   const reveal = (n, first) => {
@@ -5206,7 +5234,7 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
   const setMode = (m) => { holo = m === 'holo'; B.mode(holo); M9.mode(holo); host.querySelectorAll('#eqMode button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === m)); dirty = true; idle = performance.now(); wake(); };
   $('#eqMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
   $('#eqBack').onclick = () => (sel && flo && !WIDE.matches ? choose(null) : home()); $('#eqPrev').onclick = () => move(-1); $('#eqNext').onclick = () => move(1);
-  document.addEventListener('keydown', (e) => { if (!live || !on() || (!sel && !flo) || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || !document.getElementById('dockPanel').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return; if (!sel) { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); step(e.key === 'ArrowUp' ? -1 : 1); } else if (e.key === 'Escape') { if (rm) openRoom(''); else home(); } return; } if (e.key === 'ArrowRight') move(1); else if (e.key === 'ArrowLeft') move(-1); else if (e.key === 'Escape') choose(null); });
+  document.addEventListener('keydown', (e) => { if (!live || !on() || (!sel && !flo) || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || !document.getElementById('dockPanel').hidden || e.key === 'Escape' && !document.getElementById('mailPanel').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return; if (!sel) { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); step(e.key === 'ArrowUp' ? -1 : 1); } else if (e.key === 'Escape') { if (rm) openRoom(''); else home(); } return; } if (e.key === 'ArrowRight') move(1); else if (e.key === 'ArrowLeft') move(-1); else if (e.key === 'Escape') choose(null); });
   document.addEventListener('visibilitychange', () => { if (!on()) return; idle = performance.now(); wake(); }); addEventListener('focus', () => { if (!on()) return; idle = performance.now(); wake(); }); new ResizeObserver(() => { if (!on()) return; layout(); if (want) Object.assign(cam, want); wake(); }).observe(stage); addEventListener('resize', () => { if (live && on()) measure(); });
   head(); const getPlan = async () => { if (plan) return; let p = null; try { p = await window.__업무그림.plan(); } catch {  } if (!p || !p.평면 || !p.층) return; plan = p; locate(); head(); layout(); wake(); };
   return { start: () => { live = true; seen = ''; measure(); getPlan(); layout(); if (want) Object.assign(cam, want); idle = performance.now(); dirty = true; wake(); }, stop: () => { live = false; cancelAnimationFrame(raf); raf = 0; pd = null; dragging = false; },
