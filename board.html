@@ -414,7 +414,7 @@ h3.s-title{padding-left:12px;border-left:4px solid var(--sc)}
 .row.has-ix{flex-wrap:wrap;row-gap:8px}
 .ix{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex:1 1 100%;min-width:0;padding-left:32px}
 .ix .att-file{max-width:100%;margin:0}
-.ix .cp{height:30px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.ix .cp,.mail-h .cp{height:30px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .memo-in{width:100%;height:32px;margin-top:4px;padding:0 10px;border:1px solid transparent;border-radius:var(--r-ctl);background:var(--sunken);font-size:14.5px;color:var(--ink)}
 .memo-in:hover{border-color:var(--line)}
 .memo-in:focus{border-color:var(--accent);background:var(--surface);outline:none}
@@ -514,6 +514,14 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
 .dock-h{display:flex;align-items:center;gap:10px;margin:0 2px 8px}
 .dock-h .aside{margin-left:auto}
 .dock .msgs{display:flex;flex-direction:column;gap:8px;min-height:120px;max-height:min(52vh,440px);overflow-y:auto;padding:10px;border-radius:10px;background:var(--sunken)}
+.dock .msgs[hidden]{display:none}
+.dock-h .tab{height:28px;white-space:nowrap}.dock-h .seg{padding:3px}
+.mail-row{flex:none;display:flex;flex-direction:column;gap:2px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.mail-row:hover{border-color:color-mix(in srgb,var(--ink-2) 45%,var(--line))}
+.mail-t{font-size:15.5px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.mail-s{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mail-h{flex:none;display:flex;align-items:center;gap:8px}.mail-h .cp{margin-left:auto;min-width:88px}
+.mail-x{flex:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.5}
 .dock-new{align-self:center;flex:none;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;color:var(--accent-ink);background:var(--accent)}
 .msg{max-width:86%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.5}
 .msg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
@@ -672,8 +680,9 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
     <div class="dock" id="dock">
       <div class="dock-in">
         <div class="dock-panel" id="dockPanel" hidden>
-          <div class="dock-h"><h2 class="plate">메모</h2><span class="aside" id="chatState"><span class="lamp"></span><span>연결 확인 중</span></span><button class="x" id="dockClose" type="button" aria-label="접기">×</button></div>
+          <div class="dock-h"><h2 class="plate">메모</h2><div class="seg" role="tablist" aria-label="메모 창 보기"><button class="tab" role="tab" id="dockMemo" type="button" aria-selected="true">메모</button><button class="tab" role="tab" id="dockMail" type="button" aria-selected="false">메일</button></div><span class="aside" id="chatState"><span class="lamp"></span><span>연결 확인 중</span></span><button class="x" id="dockClose" type="button" aria-label="접기">×</button></div>
           <div class="msgs" id="msgs" aria-live="polite"></div>
+          <div class="msgs" id="mails" hidden></div>
         </div>
         <div class="att-tray" id="attTray" hidden></div>
         <form class="chat-form" id="chatForm" autocomplete="off">
@@ -1106,14 +1115,40 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
   const replyCount = () => chatMsgs.filter((m) => m.from === 'claude').length;
   const dockOpen = () => !$('dockPanel').hidden;
   function paintNew() { const n = seenReplies < 0 ? 0 : replyCount() - seenReplies; $('dockNew').hidden = n <= 0; $('dockNew').textContent = '새 글 ' + n; }
-  function openDock() { if (dockOpen()) return; $('dockPanel').hidden = false; seenReplies = replyCount(); paintNew(); const b = $('msgs'); b.scrollTop = b.scrollHeight; }
+  const chatOn = () => dockOpen() && !$('msgs').hidden;
+  function openDock() { if (dockOpen()) return; $('dockPanel').hidden = false; dockTab(false); }
+  function dockTab(mail) {
+    $('msgs').hidden = mail; $('mails').hidden = !mail;
+    $('dockMemo').setAttribute('aria-selected', String(!mail)); $('dockMail').setAttribute('aria-selected', String(mail));
+    if (mail) { mailId = ''; renderMails(); $('mails').scrollTop = 0; return; }
+    seenReplies = replyCount(); paintNew(); const b = $('msgs'); b.scrollTop = b.scrollHeight;
+  }
+  let mails = null, mailId = '';
+  function renderMails() {
+    const box = $('mails'), m = arr(mails).find((x) => x.id === mailId), pick = (id) => { mailId = id; renderMails(); box.scrollTop = 0; };
+    box.replaceChildren();
+    if (!m) {
+      mailId = '';
+      if (!arr(mails).length) box.append(el('div', 'msg sys', mails ? '등록된 메일 없음' : '불러오는 중'));
+      for (const x of arr(mails)) {
+        const b = el('button', 'mail-row'); b.type = 'button';
+        b.append(el('span', 'mail-t', x.title), el('span', 'mail-s', [x.to, isDate(x.date) ? md(x.date) + ' (' + dow(x.date) + ')' : ''].filter(Boolean).join(' · ')));
+        b.addEventListener('click', () => pick(x.id)); box.append(b);
+      }
+      return;
+    }
+    const back = el('button', 'btn sm', '‹ 목록'), h1 = el('div', 'mail-h'), h2 = el('div', 'mail-h'); back.type = 'button';
+    back.addEventListener('click', () => pick(''));
+    h1.append(back, copyBtn(m.title, null, '제목 복사')); h2.append(copyBtn(m.body, null, '본문 복사'));
+    box.append(h1, el('div', 'mail-x', m.title), h2, el('div', 'mail-x', m.body));
+  }
   function closeDock() { $('dockPanel').hidden = true; }
   function growChat() { const x = $('chatText'); x.style.height = 'auto'; x.style.height = Math.min(Math.max(x.scrollHeight, 42), 140) + 'px'; x.style.overflowY = x.scrollHeight > 140 ? 'auto' : 'hidden'; }
-  function copyBtn(text, html0) {
-    const b = el('button', 'cp', '복사'); b.type = 'button';
+  function copyBtn(text, html0, label = '복사') {
+    const b = el('button', 'cp', label), plain = html0 === null; b.type = 'button';
     b.addEventListener('click', async (e) => {
       e.stopPropagation();
-      const t = String(typeof text === 'function' ? text() : text).replace(/\*\*/g, '');
+      const t = String(typeof text === 'function' ? text() : text).replace(plain ? /(?!)/ : /\*\*/g, '');
       const esc = (l) => l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/^(​?)( +)/, (m, z, s) => z + '&nbsp;'.repeat(s.length));
       const lines = t.split('\n');
       const isMail = lines.some((l) => /^\s*안녕하/.test(l) || /(드립니다|감사합니다)[.! ]*$/.test(l.trim()));
@@ -1140,10 +1175,10 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
         shut();
         return out.replace(/^<(\w+)/, '<$1 data-mb-copy="1"');
       };
-      const html = html0 || (isMail ? mailHtml() : '<div>' + lines.map(esc).join('<br>') + '</div>');
+      const html = plain ? '' : html0 || (isMail ? mailHtml() : '<div>' + lines.map(esc).join('<br>') + '</div>');
       let ok = false;
       try {
-        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([t], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]);
+        if (plain) await navigator.clipboard.writeText(t); else await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([t], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]);
         ok = true;
       } catch (err) {
         try { await navigator.clipboard.writeText(t); ok = true; } catch (err2) {
@@ -1153,7 +1188,7 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
         }
       }
       b.textContent = ok ? '복사됨' : '복사 안 됨';
-      setTimeout(() => { b.textContent = '복사'; }, 1500);
+      setTimeout(() => { b.textContent = label; }, 1500);
     });
     return b;
   }
@@ -1207,7 +1242,7 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
     typingEl = waiting ? el('div', 'typing', typingText()) : null;
     if (typingEl) box.append(typingEl);
     if (atBottom || waiting) box.scrollTop = box.scrollHeight;
-    if (dockOpen()) seenReplies = replyCount();
+    if (chatOn()) seenReplies = replyCount();
     paintNew();
     if (document.body.dataset.tab === 'see') renderSeeChat();
   }
@@ -1311,6 +1346,7 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
     noteSend();
     const cd = kstToday();
     $('chatText').value = ''; growChat();
+    if (dockOpen() && !chatOn()) dockTab(false);
     waitingSince = Date.now();
     if (!attPending.length) { append('chat_' + cd, { id: uid(), from: 'me', text: v, at: nowIso() }).catch(writeFailed); renderChat(); setTimeout(renderChat, 301000); return; }
     const items = attPending; attPending = []; renderTray();
@@ -2708,6 +2744,7 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
     $('slides').addEventListener('click', backToList);
     subs.repIndex = sub('rep_index', (v) => { repIndex = arr(v && v.list); repCounts(); if (['rep', 'pow'].includes(document.body.dataset.tab) && !repOpen) renderReports(); });
     subs.itemx = sub('itemx', (v) => { itemx = (v && v.map) || {}; renderTasks(); });
+    subs.mails = sub('mails', (v) => { mails = arr(v && v.list).filter((x) => x && x.id).sort((a, b) => String(b.date + b.at).localeCompare(String(a.date + a.at))); if (!$('mails').hidden) renderMails(); });
     subs.files = sub('files', (v) => { fileIdx = arr(v && v.list); $('fileCount').hidden = !fileIdx.length; $('fileCount').textContent = fileIdx.length; if (document.body.dataset.tab === 'file') renderFiles(); });
     subs.seeIndex = sub('see_index', (v) => { seeDates = arr(v && v.dates).filter(isDate).sort().reverse(); if (document.body.dataset.tab === 'see') renderSee(); });
     seeSubToday(); setInterval(() => { seeSubToday(); }, 60000);
@@ -2778,7 +2815,7 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
       const fitDock = () => {
         const kb = vv.scale > 1.05 ? 0 : Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
         $('dock').style.bottom = kb > 60 ? kb + 'px' : '';
-        $('msgs').style.maxHeight = kb > 60 ? Math.max(90, Math.round(vv.height - 190)) + 'px' : '';
+        $('msgs').style.maxHeight = $('mails').style.maxHeight = kb > 60 ? Math.max(90, Math.round(vv.height - 190)) + 'px' : '';
       };
       vv.addEventListener('resize', fitDock); vv.addEventListener('scroll', fitDock);
       vv.addEventListener('resize', () => setTimeout(fieldUp, 60));
@@ -2798,19 +2835,20 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
     const visH = () => (window.visualViewport ? visualViewport.height : innerHeight);
     const editing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('input[type=text],textarea') && !a.readOnly); };
     let fullH = visH();
-    function dockHome() { const d = $('dock'); if (document.body.classList.contains('kb-dock')) { document.body.classList.remove('kb-dock'); d.style.bottom = ''; } d.style.top = ''; $('msgs').style.maxHeight = ''; }
+    function dockHome() { const d = $('dock'); if (document.body.classList.contains('kb-dock')) { document.body.classList.remove('kb-dock'); d.style.bottom = ''; } d.style.top = ''; $('msgs').style.maxHeight = $('mails').style.maxHeight = $('mails').style.height = ''; }
     function kbGuessOff() { if (!document.body.classList.contains('kb-guess')) return; document.body.classList.remove('kb-guess'); dockHome(); }
     function kbGuessCheck() {
       if (!editing() || !matchMedia('(pointer: coarse)').matches || innerWidth >= 760) return;
       if (visH() < fullH - 100) { kbGuessOff(); return; }
       document.body.classList.add('kb-guess');
-      const lim = Math.round(innerHeight * (1 - KB_GUESS)), d = $('dock'), m = $('msgs');
+      const lim = Math.round(innerHeight * (1 - KB_GUESS)), d = $('dock'), mail = !$('mails').hidden, m = $(mail ? 'mails' : 'msgs');
       if (d.contains(document.activeElement)) {
         const first = !document.body.classList.contains('kb-dock'), tail = m.scrollHeight - m.scrollTop - m.clientHeight;
         document.body.classList.add('kb-dock'); d.style.bottom = '0px'; d.style.top = '0px'; m.style.maxHeight = 'none'; m.style.height = '';
         const box = d.firstElementChild, room = Math.round(innerHeight * (1 - KB_DOCK)) - 10 - box.getBoundingClientRect().bottom + m.getBoundingClientRect().height;
-        m.style.maxHeight = Math.max(80, Math.round(room)) + 'px';
-        m.scrollTop = m.scrollHeight - (first ? 0 : m.clientHeight + tail);
+        const mh = $('msgs').style.maxHeight = $('mails').style.maxHeight = Math.max(80, Math.round(room)) + 'px';
+        if (mail) m.style.height = mh;
+        else m.scrollTop = m.scrollHeight - (first ? 0 : m.clientHeight + tail);
       } else { dockHome(); fieldUp(); }
     }
     if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!editing()) fullH = visH(); else if (visH() < fullH - 100) kbGuessOff(); });
@@ -2852,6 +2890,8 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
     window.addEventListener('dragover', (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = dropOn() ? 'copy' : 'none'; });
     window.addEventListener('dragleave', (e) => { if (!hasFiles(e)) return; if (--dragN <= 0) { dragN = 0; $('drop').hidden = true; } });
     window.addEventListener('drop', async (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragN = 0; $('drop').hidden = true; if (!dropOn()) return; for (const f of Array.from(e.dataTransfer.files)) await attach(f); });
+    $('dockMemo').addEventListener('click', () => dockTab(false));
+    $('dockMail').addEventListener('click', () => { $('chatText').blur(); dockTab(true); });
     $('dockClose').addEventListener('click', () => { closeDock(); $('chatText').blur(); });
     document.addEventListener('pointerdown', (e) => { if (dockOpen() && !$('dock').contains(e.target)) closeDock(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dockOpen()) { closeDock(); $('chatText').blur(); } });
