@@ -1061,7 +1061,8 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
     const d = dayDoc; const now = [], next = [];
     const ok = (x) => isDate(x.date) && !(x.id && checks.done[String(x.id)]);
     const byDate = (p, q) => p.date.localeCompare(q.date);
-    const a = arr(d.upcoming).filter(ok).sort(byDate);
+    const dup = (x) => x.id && x.date <= d.date && !(isDate(x.end) && x.end > d.date) && arr(d.today).some((t) => t.id === 'rm-' + x.id);
+    const a = arr(d.upcoming).filter((x) => ok(x) && !dup(x)).sort(byDate);
     const reg = arr(d.regular).filter(ok).sort(byDate).map((ev) => [ev, Math.round((utc(ev.date) - utc(d.date)) / 864e5), 0]).filter(([, s]) => s > 0);
     for (const ev of a) {
       const s = Math.round((utc(ev.date) - utc(d.date)) / 864e5);
@@ -3004,17 +3005,6 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   .top>.twr .twr-say{position:absolute;left:0;right:calc(min(45%,210px) + 2px);bottom:-15px;height:56px;min-height:0;justify-content:flex-start;gap:1px}
   .top>.twr .twr-say b{font-size:14.5px;line-height:18px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .top>.twr .twr-say span{flex:none;font-size:13px}
-  body[data-tab="day"] .top>.twr.pop{position:fixed;inset:var(--pt) 16px auto;height:var(--ph);max-width:440px;margin-inline:auto;z-index:11;display:flex;align-items:center;gap:6px;padding:6px 16px 6px 6px;border:1px solid rgba(126,205,255,.6);border-radius:18px;background:linear-gradient(180deg,rgba(17,27,40,.985),rgba(14,38,62,.985));box-shadow:0 0 0 1px rgba(10,16,24,.7),0 0 26px rgba(90,176,255,.38),0 22px 44px -8px rgba(0,0,0,.85),inset 0 -26px 40px -18px rgba(90,176,255,.45);transform-origin:50% var(--po,100%);animation:holoin .5s cubic-bezier(.2,.8,.25,1);transition:opacity .2s,transform .2s ease-in}
-  .top>.twr.pop.bye{opacity:0;transform:scale(.86,.04)}
-  .top>.twr.pop .box{position:relative;order:-1;flex:none;width:52%;height:100%;pointer-events:none}
-  .top>.twr.pop canvas{filter:drop-shadow(0 0 7px rgba(110,195,255,.5));-webkit-mask-image:linear-gradient(transparent,#000 13%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 13%,#000 90%,transparent)}
-  .top>.twr.pop .box::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(150,215,255,.1) 0 1px,transparent 1px 3px);-webkit-mask-image:radial-gradient(farthest-side,#000 40%,transparent);mask-image:radial-gradient(farthest-side,#000 40%,transparent)}
-  .top>.twr.pop .twr-say>*{animation:holotxt .3s .3s both}
-  .top>.twr.pop .twr-say{position:static;height:auto;flex:1;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
-  .top>.twr.pop .twr-say b{font-size:17px;line-height:1.4;-webkit-line-clamp:3}
-  .top>.twr.pop .twr-say span{font-size:14px;color:#A9DAFF}
-  @keyframes holoin{0%{opacity:0;transform:perspective(620px) rotateX(var(--pr,-58deg)) scale(.4,.1)}38%{opacity:.95}46%{opacity:.82}54%{opacity:1}100%{opacity:1;transform:perspective(620px) rotateX(0) scale(1)}}
-  @keyframes holotxt{from{opacity:0;transform:translateX(-8px)}}
   body[data-tab="day"] .top>div:first-child{position:relative;z-index:1;max-width:56%}
   body[data-tab="day"] .top>div:first-child .meta{flex-direction:column;align-items:flex-start;gap:6px}
   body[data-tab="day"] .top-r{width:100%;gap:14px;position:relative;z-index:1;pointer-events:none}body[data-tab="day"] .top-r>*{pointer-events:auto}
@@ -3122,6 +3112,10 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
 .flv-list i{margin-left:auto;font-size:14px;color:color-mix(in srgb,var(--c) 70%,#fff)}
 .flv-list .wide i{margin-left:0}
 .flv-list span{font-size:15px;color:var(--ink-2,#C3CCD7)}
+.flv-list .how{display:block;width:100%;margin:5px 0 3px;padding:7px 11px;border-radius:8px;background:rgba(20,24,29,.5);counter-reset:n}
+.flv-list .how span{display:block;position:relative;padding:3px 0 3px 23px;line-height:1.45;overflow-wrap:anywhere;counter-increment:n}
+.flv-list .how span::before{content:counter(n) '.';position:absolute;left:0;font-weight:700;color:color-mix(in srgb,var(--c) 70%,#fff)}
+.flv-list em{font-style:normal;font-weight:700;color:#F2F5F9}
 .flv-list button.on{background:#4A5564;border-color:var(--c)}
 .flv-list button.may{background:#3F4853;border-color:#6A7584;border-left-color:var(--c)}
 @media (hover:hover){.flv-x:hover,.flv-step button:hover,.flv-sum button:hover:not(:disabled,[aria-pressed=true]),.flv-strip button:hover:not([aria-pressed=true]),.flv-zone button:hover:not([aria-pressed=true]){background-color:#464F5B}.flv-seg button:hover:not([aria-pressed=true]){background:#343B45}}
@@ -3223,7 +3217,15 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   .flv-plan>.holo{border-radius:0;background:none;box-shadow:none}
 }
 @media (max-width:879.98px){
-  .holo:not(.in),.holo-still{display:none}
+  .holo:not(.in,.up),.holo.kb:not(.in),.holo-still{display:none}
+  .holo.up:not(.in){inset:env(safe-area-inset-top,0px) 0 auto;height:48vh;height:48svh;min-height:230px;z-index:11;background:linear-gradient(var(--bg) calc(100% - 16px),transparent);box-shadow:0 -60px 0 var(--bg);touch-action:none;-webkit-touch-callout:none;animation:holo-in .25s both}
+  body.holo-up .wrap{margin-top:max(48vh,230px);margin-top:max(48svh,230px)}
+  .holo.up:not(.in) .holo-x{display:block}
+  .holo.up:not(.in) .holo-say{gap:8px}.holo.up:not(.in) .holo-h{padding-right:44px;gap:2px 10px}.holo.up:not(.in) .holo-h b{font-size:28px}
+  .holo.up:not(.in) .holo-say strong{font-size:17px;line-height:1.38;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+  .holo.up:not(.in) .holo-say ul{grid-template-columns:minmax(0,1fr)}.holo.up:not(.in) .holo-say li button{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-block:3px}
+  .holo.up:not(.in) .holo-f button{min-height:32px;padding:3px 9px}.holo.up:not(.in) .holo-open{min-height:44px;margin-top:4px}
+  .holo.up.big:not(.in) .holo-say{padding:7px 10px;gap:4px 10px}.holo.up.big:not(.in) .holo-h{padding-right:0}.holo.up.big:not(.in) .holo-say strong{font-size:14.5px;-webkit-line-clamp:1}.holo.up.big:not(.in) .holo-f{display:none}
   .flv-h3 .flv-plan{background:radial-gradient(70% 80% at 50% 52%,#14303F,#0D1820 72%)}
   .flv-h3 .flv-body{grid-template:"bld head" 190px "strip strip" 52px "plan plan" clamp(300px,46vh,440px) "cap cap" auto "list list" auto/47% minmax(0,1fr)}
   .flv-h3 .flv-body:has(.flv-zone:not(:empty)){grid-template-rows:236px 52px clamp(300px,46vh,440px) auto auto}
@@ -3264,7 +3266,8 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   body[data-tab="day"] .top{flex-wrap:nowrap;gap:16px}body[data-tab="day"] .top-r{margin-left:auto;flex-wrap:nowrap}body[data-tab="day"] .progress{min-width:clamp(120px,9vw,210px)}
   .today-in>#todayList{grid-template-columns:repeat(auto-fill,minmax(max(318px,30%),1fr))}
 }
-.bld-btn{display:none}
+.bld-btn,.holo-x{display:none}
+.holo-x{position:absolute;right:8px;top:6px;z-index:4;width:44px;height:44px;padding:0;border:0;background:none;color:#CFEFFA;font:inherit;font-size:30px;line-height:1;cursor:pointer}
 @media (min-width:880px){
   .holo .bld-btn{display:block;position:absolute;right:14px;top:14px;z-index:3;height:36px;padding:0 13px;border:1px solid var(--line);border-radius:9px;background:rgba(36,40,46,.82);color:var(--ink-2);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}.holo .bld-btn:hover{background:var(--surface);color:var(--ink)}
   .holo.in .bld-btn,.holo.plan .bld-btn{display:none}
@@ -3743,6 +3746,7 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
     const COL = Object.fromEntries(ST.map((s) => [s.이름, s.색])), GRAY = '#8E99A8';
     const idx = (f) => (f > 0 ? N - f : N - 1 - f), areaAt = Array(A).fill(-1); D.층.forEach((a, i) => (areaAt[idx(a.층)] = i));
     let t = TM.length - 1, st = '', sel = -1, hot = -1, hl = null, stick = null, dead = false;
+    const bold = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<em>$1</em>'), lines = (m) => { const l = m.split(' · '); return l.length > 1 && m.length > 40 ? '<span class="how">' + l.map((x) => '<span>' + bold(x) + '</span>').join('') + '</span>' : '<span>' + bold(m) + '</span>'; };
     const S = (c, k = t) => (Array.isArray(c.상태) ? c.상태[k] : c.상태), memo = (c) => (Array.isArray(c.메모) ? c.메모[t] : c.메모) || '', kind = (k) => (D.종류 && D.종류[k]) || {};
     const lab = (s) => (TM[t].상태말 && TM[t].상태말[s]) || s;
     const cnt = (list, s, k = t) => list.filter((c) => S(c, k) === s).length, has = (a, s) => a.항목.some((c) => S(c) === s);
@@ -3781,7 +3785,7 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
       q('.flv-head h3').textContent = z.이름;
       q('.flv-head p').innerHTML = (D.단위 ? `<b>${z.항목.length}${esc(D.단위)}</b>` : '') + ST.map((s) => { const n = cnt(z.항목, s.이름); return n ? `<span style="--c:${s.색}">${esc(lab(s.이름))} ${n}</span>` : ''; }).join('');
       const rank = (c) => -ST.findIndex((s) => s.이름 === S(c));
-      listEl.innerHTML = z.항목.map((c, i) => [c, i]).sort((a, b) => !!b[0].먼저 - !!a[0].먼저 || rank(a[0]) - rank(b[0]) || !memo(a[0]) - !memo(b[0]) || a[1] - b[1]).map(([c, i]) => { const m = [memo(c), c.자리추정 ? say.추정 : ''].filter(Boolean).join(' · '); return `<li${m ? ' class="wide"' : ''}><button data-c="${i}"${c.먼저 ? ' class="on1"' : ''} style="--c:${COL[S(c)]}"><b>${esc(c.이름)}</b><i>${esc(c.말 != null ? c.말 : lab(S(c)))}</i>${m ? `<span>${esc(m)}</span>` : ''}</button></li>`; }).join('');
+      listEl.innerHTML = z.항목.map((c, i) => [c, i]).sort((a, b) => !!b[0].먼저 - !!a[0].먼저 || rank(a[0]) - rank(b[0]) || !memo(a[0]) - !memo(b[0]) || a[1] - b[1]).map(([c, i]) => { const m = [memo(c), c.자리추정 ? say.추정 : ''].filter(Boolean).join(' · '); return `<li${m ? ' class="wide"' : ''}><button data-c="${i}"${c.먼저 ? ' class="on1"' : ''} style="--c:${COL[S(c)]}"><b>${esc(c.이름)}</b><i>${esc(c.말 != null ? c.말 : lab(S(c)))}</i>${m ? lines(m) : ''}</button></li>`; }).join('');
       if (anim) listEl.scrollTop = 0;
       q('.flv-cap div').innerHTML = (H3 && H3.on(z) ? [] : [...new Set(z.점.map((d) => d.종류))]).map((k) => `<span><svg viewBox="-14 -14 28 28">${mark(kind(k).꼴, 0, 1, '#B9C4D2', 0)}</svg>${esc(kind(k).말 || k)}</span>`).join('') + (runs(z).length && say.선 ? `<span><svg viewBox="-14 -14 28 28"><path d="M-10 5H0V-5H10" class="run"/></svg>${esc(say.선)}</span>` : '');
       dots(); if (anim) { svg.classList.remove('in'); void svg.getBoundingClientRect(); svg.classList.add('in'); }
@@ -4180,30 +4184,19 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
     const go = (n) => { if (!n) return; (n.closest('ul[hidden]') ? n.closest('.grp') : n).scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); n.classList.remove('pulse'); void n.offsetWidth; n.classList.add('pulse'); };
     cv.addEventListener('click', (e) => { if (swung) { swung = false; return; } if (!touch(e)) go(rows[floorAt(e)]); });
     const touch = (e) => !wide.matches && e.pointerType !== 'mouse';
-    const off = () => { clearTimeout(timer); keep = ''; wrap.querySelectorAll('.plan-go').forEach((n) => n.remove()); wrap.classList.remove('pop', 'bye'); zm.x = zm.t = zm.v = 0; pick(-1); };
-    const free = () => { clearTimeout(timer); document.querySelectorAll('.plan-go').forEach((n) => n.remove()); if (!wrap.classList.contains('pop')) return off(); wrap.classList.add('bye'); timer = setTimeout(off, 200); };
-    const seen = () => $('.top').getBoundingClientRect().top + Math.min(...jobs[held()].fl) * 4.7 > 0;
-    const hold = (id, tap) => {
-      clearTimeout(timer); keep = id; if (held() < 0) return off();
-      pick(-1); const pop = !!tap && !seen(); wrap.classList.remove('bye'); wrap.classList.remove('pop'); zm.x = zm.t = zm.v = 0; popT = performance.now(); if (pop) { void wrap.offsetWidth; wrap.classList.add('pop'); } popY = scrollY;
-      if (!pop) return;
-      yaw.x = home - 1.25; yaw.t = home; yaw.v = SLOW; ho.x = 1; setTimeout(() => { if (keep === id && wrap.classList.contains('pop')) { zm.t = 1; wake(); } }, 420);
-      const r = rows[held()].getBoundingClientRect(), a = tabs.getBoundingClientRect().bottom + 8, z = Math.max($('#dock').getBoundingClientRect().top, innerHeight * .6) - 8, up = r.top - 8 - a, dn = z - r.bottom - 8, h = clamp(Math.max(up, dn), 130, 250);
-      wrap.style.setProperty('--pt', (up >= h ? r.top - 8 - h : up > dn ? a : Math.min(r.bottom + 8, z - h)) + 'px'); wrap.style.setProperty('--ph', h + 'px'); wrap.style.setProperty('--po', up >= h || up > dn ? '100%' : '0%'); wrap.style.setProperty('--pr', up >= h || up > dn ? '-58deg' : '58deg');
-    };
+    const off = () => { clearTimeout(timer); keep = ''; document.querySelectorAll('.plan-go').forEach((n) => n.remove()); pick(-1); }, free = off;
+    const hold = (id) => { clearTimeout(timer); keep = id; if (held() < 0) return off(); pick(-1); popT = performance.now(); };
     cv.addEventListener('pointerup', (e) => { if (drop1(e)) { swung = true; return; } if (!touch(e)) return; const i = floorAt(e), id = i < 0 ? '' : jobs[i].id; if (id && id === was) { off(); go(rows[i]); } else if (id) { const f = lv(hit0); hold(id); planBtn(jobs[i], f); } else free(); });
     const planBtn = (j, f) => {
       document.querySelectorAll('.plan-go').forEach((n) => n.remove()); const r = rows[jobs.indexOf(j)], t = f ? wrap : r && !r.dataset.sim && (r.matches('.item') ? r.querySelector('.t').parentElement : r); if (!t || !j.fl.length) return;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'plan-go'; b.textContent = '도면 보기'; b.addEventListener('click', (e) => { e.stopPropagation(); free(); window.__홀로.도면(j.id, f); }); t.append(b);
     };
     document.addEventListener('click', (e) => {
-      if (!touch(e) || e.target.closest('.twr,.plan-go,.flv')) return;
+      if (!touch(e) || e.target.closest('.twr,.plan-go,.flv,.holo')) return;
       const s = e.target.closest('.item[data-sim]'); if (s && e.target.closest('.t,.sim-btn')) { free(); if (e.target.closest('.t') && !(window.__홀로 && window.__홀로.도면(s.dataset.sim))) window.__업무그림.open(s.dataset.sim); return; }
-      const j = jobs[at(e.target.closest('.item'))]; if (!j || e.target.closest('.memo-in') || (keep === j.id && !e.target.closest('button,input'))) return free();
-      lag = performance.now() + 380; setTimeout(() => { planBtn(j); hold(j.id, true); }, 0);
+      if (e.target.closest('.item input[type=checkbox]')) lag = performance.now() + 380; free();
     }, true);
     document.addEventListener('focusin', (e) => { if (keep && e.target.matches('input[type=text],textarea')) free(); });
-    addEventListener('scroll', () => { if (!wrap.classList.contains('pop') || wrap.classList.contains('bye')) return; if (seen()) wrap.classList.remove('pop'); else if (Math.abs(scrollY - popY) > 90) { wrap.classList.add('bye'); timer = setTimeout(() => { wrap.classList.remove('pop', 'bye'); zm.x = zm.t = zm.v = 0; ho.t = ho.x = 0; wake(); }, 200); } }, { passive: true });
     new MutationObserver(sync).observe($('#todayList'), { childList: true }); new MutationObserver(sync).observe($('#offcList'), { childList: true });
     wide.addEventListener('change', () => { off(); size(); }); new ResizeObserver(size).observe(wrap.querySelector('.box'));
     setTimeout(() => { place(); sync(); }, 0);
@@ -4217,8 +4210,8 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
   const A = N + B, M = O.length, DB = B * HB, GAP = 9, EL0 = .67, DN = -1.2, WH = 3, PI2 = Math.PI * 2, $ = (s) => document.querySelector(s);
   const SKY = '110,215,255', HOT = '255,84,84', GOLD = '255,205,84', mix = (a, b, t) => a + (b - a) * t, fno = (f) => (f < 0 ? 'B' + -f : f) + 'F', rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join();
   const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
-  const el = mk('div', 'holo'), bg = mk('canvas'), cv = mk('canvas', 'holo-cv'), tagBox = mk('div', 'holo-tags'), say = mk('div', 'holo-say'), info = mk('div', 'holo-eq'), shut = mk('button', 'holo-shut', '방 닫기'), label2 = mk('div', 'holo-room'), gx = bg.getContext('2d'), cx = cv.getContext('2d'), bk = mk('canvas'), sx = bk.getContext('2d'), blur = [2, 4, 12].map((k) => { const c = mk('canvas'); return { k, c, x: c.getContext('2d') }; });
-  bg.setAttribute('aria-hidden', 'true'); cv.setAttribute('aria-hidden', 'true'); el.append(bg, cv, tagBox, say, info, label2, shut);
+  const el = mk('div', 'holo'), bg = mk('canvas'), cv = mk('canvas', 'holo-cv'), tagBox = mk('div', 'holo-tags'), say = mk('div', 'holo-say'), info = mk('div', 'holo-eq'), shut = mk('button', 'holo-shut', '방 닫기'), off9 = mk('button', 'holo-x', '×'), label2 = mk('div', 'holo-room'), gx = bg.getContext('2d'), cx = cv.getContext('2d'), bk = mk('canvas'), sx = bk.getContext('2d'), blur = [2, 4, 12].map((k) => { const c = mk('canvas'); return { k, c, x: c.getContext('2d') }; });
+  bg.setAttribute('aria-hidden', 'true'); cv.setAttribute('aria-hidden', 'true'); el.append(bg, cv, tagBox, say, info, label2, shut, off9);
 
   let below = false, quick = false, cap = SLOW, W = 0, H = 0, raf = 0, last = 0, born = 0, shown = 0, ringAt = 0, spin = 0, moved = 0, inside = false, view = null, pin = false, hov = -1, want = '', timer = 0, tags = [], plans = null, sim = null, drag = null, swung = false, home = YAW, was = '', G = null, P = null, drawAt = 0, fresh = false, hovG = null, hovS = null, hovC = null, room = false, cell = null, roomG = null, auto = false, solidKey = '', home1 = YAW, host = null, win = null, still = null, wait = false;
   const fl = Array.from({ length: A }, () => ({ s: spring(0), h: spring(0), on: spring(0) })), yaw = { x: YAW, v: 0, t: YAW }, ez = spring(0), out = spring(0), uu = spring(1), yy = spring(0), rr = spring(1), xx = spring(0), tip = spring(0), amb = spring(0), mg = { m: 1, x: 0, y: 0 }, mt = { m: 1, x: 0, y: 0 }, piv = { x: 0, y: 0, z: 0 };
@@ -4231,16 +4224,19 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
     return { cx: W / 2, r: u, u, S, y0: H - 20 - S * 45 * BR * u - C * (DB + 5) * u, ring: 1 };
   };
   let rs = .8;
-  const thin = () => !host && W < 440, tight = () => !host && W < 620;
+  const phone = matchMedia('(max-width:879.98px)'), up = () => el.classList.contains('up'), ph = () => !host && up(), RB = 40;
+  const pose1 = () => { const a = Z[N] + GAP / 2 + 3, b = DB + 5 + GAP / 2, u = Math.min((H - 28) / (.94 * (a + b) + .34 * (18 + RB)), (W * .5 - 12) / (2 * RB)), S = Math.sin(clamp(Math.asin(.34) + tip.x * .7, -1.05, 1.35)), C = Math.sqrt(1 - S * S), t = (C * a + Math.abs(S) * 18) * u, all = t + (C * b + Math.abs(S) * RB) * u, k = Math.min(1, (H - 28) / all); return { x: RB * u + 5, u: u * k, S, C, y0: 12 + t * k + (H - 28 - all * k) / 2 }; };
+  const thin = () => !host && W < 440 && !up(), tight = () => !host && W < 620;
   const pose = () => { const pl = planOf(), R = pl ? pl.R : ED * 1.04, hy = pl ? pl.hy : 17.6, S = Math.sin(EL0), C = Math.cos(EL0), hw = Math.max(40, Math.min((W - 40) / 2, (H - 74) / (2 * hy * S + WH * C) * R)), k = hw / R; return { l: 0, hw, cx: W / 2, cy: H / 2 + WH * C * k / 2 + 4, half: hy * k * S }; };
-  const note = () => (thin() ? 64 : W * (view && view.sim ? .455 : W < 620 ? .46 : .44) + 14), noteY = () => clamp(H * .12, 34, 120);
+  const note = () => (ph() ? 2 * pose1().x + 8 : thin() ? 64 : W * (view && view.sim ? .455 : W < 620 ? .46 : .44) + 14), noteY = () => (ph() ? 12 : clamp(H * .12, 34, 120));
   const aim = (jump) => {
-    if (!view) return; const c = cam0(), dl = X9.span(OD, Math.cos(YAW), Math.sin(YAW))[0] + 1, k = thin() ? 8 / ED / c.r : Math.min(1, view.sim ? W * .165 / ED / c.r : (note() - 34) / (dl + ED) / c.r), all = Z[N] + DB; rr.t = c.r * k; uu.t = c.u * (thin() ? 1 : k) * all / (all + GAP); xx.t = thin() ? 20 : Math.max(W * (view.sim ? .28 : .23), dl * rr.t + 6, Math.min(dl * rr.t + 46, note() - 34 - ED * rr.t)); rs = clamp((xx.t - 3) / (45 * BR * rr.t), .64, .85); const rb = 45 * BR * rs;
+    if (!view || ph()) return; const c = cam0(), dl = X9.span(OD, Math.cos(YAW), Math.sin(YAW))[0] + 1, k = thin() ? 8 / ED / c.r : Math.min(1, view.sim ? W * .165 / ED / c.r : (note() - 34) / (dl + ED) / c.r), all = Z[N] + DB; rr.t = c.r * k; uu.t = c.u * (thin() ? 1 : k) * all / (all + GAP); xx.t = thin() ? 20 : Math.max(W * (view.sim ? .28 : .23), dl * rr.t + 6, Math.min(dl * rr.t + 46, note() - 34 - ED * rr.t)); rs = clamp((xx.t - 3) / (45 * BR * rr.t), .64, .85); const rb = 45 * BR * rs;
     const lo = .34 * rb * rr.t + .94 * (DB + 5 + GAP / 2) * uu.t, tall = lo + .94 * (Z[N] + GAP / 2 + 3) * uu.t; if (tall > H - 36) uu.t *= (H - 36) / tall; yy.t = H - 14 - Math.max(0, H - 36 - tall) * .3 - .34 * rb * rr.t - .94 * (DB + 5 + GAP / 2) * uu.t;
     if (jump) for (const s of [uu, yy, rr, xx]) { s.x = s.t; s.v = 0; }
   };
   const cam = () => {
     if (host) { const q = pose(); return { cx: W / 2, r: q.hw / 46, u: 0, y0: q.cy, S: .34, C: .94, ring: 1 }; }
+    if (ph()) { const q = pose1(); return { cx: q.x * mg.m + mg.x, r: q.u * mg.m, u: q.u * mg.m, y0: q.y0 * mg.m + mg.y, S: q.S, C: q.C, ring: RB / 45 / BR }; }
     const c = cam0(), t = clamp(ez.x, 0, 1.05), S = mix(c.S, .34, t);
     const S2 = Math.sin(clamp(Math.asin(S) + tip.x * .7, -1.05, 1.35)); return { cx: mix(c.cx, xx.x, t) * mg.m + mg.x, r: mix(c.r, rr.x, t) * mg.m, u: mix(c.u, uu.x, t) * mg.m, y0: mix(c.y0, yy.x, t) * mg.m + mg.y, S: S2, C: Math.sqrt(1 - S2 * S2), ring: mix(1, rs, t) };
   };
@@ -4655,7 +4651,7 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
 
   const brief0 = (j, k) => j.name.replace(/^[^\wㄱ-힣(]+/, '').replace(k + ' ', '').split(/ — | \(/)[0].replace(/^(.{14,}?) · .*/, '$1');
   const label = () => {
-    tagBox.replaceChildren(); tags = []; if (host) return; const add = (key, list, i, cls, big, txt, run) => { const n = mk('button', 'holo-tag' + cls); n.type = 'button'; n.append(mk('b', '', big), mk('span', '', txt)); n.addEventListener('click', run); n.addEventListener('pointerenter', () => glow(list, i)); n.addEventListener('pointerleave', () => glow()); if (sim && sim.bad[i] && view) n.style.setProperty('--c', 'rgb(' + sim.bad[i] + ')'); tags.push({ n, i, hot: /must/.test(cls), done: /done/.test(cls), key }); };
+    tagBox.replaceChildren(); tags = []; if (host || ph()) return; const add = (key, list, i, cls, big, txt, run) => { const n = mk('button', 'holo-tag' + cls); n.type = 'button'; n.append(mk('b', '', big), mk('span', '', txt)); n.addEventListener('click', run); n.addEventListener('pointerenter', () => glow(list, i)); n.addEventListener('pointerleave', () => glow()); if (sim && sim.bad[i] && view) n.style.setProperty('--c', 'rgb(' + sim.bad[i] + ')'); tags.push({ n, i, hot: /must/.test(cls), done: /done/.test(cls), key }); };
     if (!view) {
       const m = new Map(); for (const j of I.jobs()) { const k = I.floors(j.nm); m.has(k) ? m.get(k).push(j) : m.set(k, [j]); }
       for (const [k, l] of m) { const left = l.filter((j) => !j.done), one = l.length === 1 && l[0], cont = [...l[0].nm].sort((a, b) => a - b), i = ix(cont[cont.length >> 1]);
@@ -4681,9 +4677,9 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
     say.replaceChildren(); el.classList.toggle('foc', !!view && !host); if (!view || host || !W) return; const one = view.jobs.length === 1 ? view.jobs[0] : null, row = one && I.row(one), head = mk('div', 'holo-h'), ul = mk('ul'), add = (t, cls, f) => { const n = mk('li', cls, f ? null : t); if (f) { const b = mk('button', '', t); b.type = 'button'; b.addEventListener('click', f); n.append(b); } ul.append(n); };
     head.append(mk('b', '', view.sim ? fno(view.main) : I.floors(view.nm)), mk('i', !one ? '' : one.done ? 'done' : one.red ? 'must' : '', one ? (one.done ? '완료' : one.bad ? '고장 · 교체' : one.must ? '필수' : '미완료') : view.jobs.length ? '업무 ' + view.jobs.length + '건 · 미완료 ' + view.jobs.filter((j) => !j.done).length + '건' : '오늘 업무 없음'));
     say.append(head); el.style.setProperty('--h', `rgb(${tone()})`); if (view.nm.length > 1 && !view.sim) { const f = mk('div', 'holo-f'); [...view.nm].sort((a, b) => b - a).slice(0, 9).forEach((n) => { const b = mk('button', n === view.main ? 'on' : '', fno(n)); b.type = 'button'; b.addEventListener('click', () => go({ ...view, main: n }, true)); f.append(b); }); say.append(f); } if (one) say.append(mk('strong', '', one.name));
-    if (view.sim && sim) { const d = mk('div', 'holo-n'), num = (n, t, c) => { const s = mk('span'); s.append(mk('b', '', n), document.createTextNode(t)); if (c) s.style.color = c; d.append(s); }; num(sim.all.length, sim.D.합계말 || '전체'); for (const s of sim.D.상태) { const n = sim.all.filter((c) => sim.S(c) === s.이름).length; num(n, s.이름, n ? s.색 : ''); } say.append(d); for (const s of sim.D.상태.slice(1).reverse()) for (const c of sim.all) if (sim.S(c) === s.이름) { add(c.이름 + ' ' + s.이름 + (sim.memo(c) ? ' · ' + sim.memo(c) : '')); ul.lastElementChild.style.borderColor = s.색; } }
-    if (one && one.grp) {  } else if (one) { const l = [...row.querySelectorAll('.how li')].map((n) => n.textContent), n = row.querySelector('.note'); (l.length ? l : n ? [n.textContent] : []).forEach((t) => add(t)); } else [...view.jobs].sort((a, b) => a.done - b.done || b.red - a.red).forEach((j) => add(j.name, j.done ? 'done' : j.red ? 'must' : '', () => go(ofJob(j), true, true)));
-    if (ul.children.length) say.append(ul); { const box = mk('div', 'holo-b'), but = (t, c, f) => { const b = mk('button', 'holo-open ' + c, t); b.type = 'button'; b.addEventListener('click', f); box.append(b); return b; }; but('도면 보기', 'plain', () => planTo()); but('전체 건물', 'plain', () => free()); say.append(box); mode(); } const y = noteY(), left = note(); Object.assign(say.style, { left: left + 'px', width: W - left - 26 + 'px', top: y + 'px' });
+    if (view.sim && sim && !ph()) { const d = mk('div', 'holo-n'), num = (n, t, c) => { const s = mk('span'); s.append(mk('b', '', n), document.createTextNode(t)); if (c) s.style.color = c; d.append(s); }; num(sim.all.length, sim.D.합계말 || '전체'); for (const s of sim.D.상태) { const n = sim.all.filter((c) => sim.S(c) === s.이름).length; num(n, s.이름, n ? s.색 : ''); } say.append(d); for (const s of sim.D.상태.slice(1).reverse()) for (const c of sim.all) if (sim.S(c) === s.이름) { add(c.이름 + ' ' + s.이름 + (sim.memo(c) ? ' · ' + sim.memo(c) : '')); ul.lastElementChild.style.borderColor = s.색; } }
+    if (one && one.grp) {  } else if (one && ph()) {  } else if (one) { const l = [...row.querySelectorAll('.how li')].map((n) => n.textContent), n = row.querySelector('.note'); (l.length ? l : n ? [n.textContent] : []).forEach((t) => add(t)); } else [...view.jobs].sort((a, b) => a.done - b.done || b.red - a.red).forEach((j) => add(j.name, j.done ? 'done' : j.red ? 'must' : '', () => go(ofJob(j), true, true)));
+    if (ul.children.length) say.append(ul); { const box = mk('div', 'holo-b'), but = (t, c, f) => { const b = mk('button', 'holo-open ' + c, t); b.type = 'button'; b.addEventListener('click', f); box.append(b); return b; }; but('도면 보기', 'plain', () => planTo()); if (!ph()) but('전체 건물', 'plain', () => free()); say.append(box); mode(); } const y = noteY(), left = note(); Object.assign(say.style, { left: left + 'px', width: W - left - (ph() ? 12 : 26) + 'px', top: y + 'px' });
     let n = 0; const z = mk('li', 'more'); el.classList.remove('big'); while (say.offsetHeight > H - y - 14 && ul.children.length > (n ? 2 : 1)) { if (n) z.remove(); ul.lastElementChild.remove(); z.textContent = '외 ' + ++n + '개'; ul.append(z); } mode();
   };
   const mode = () => { const b = !host &&( mt.m !== 1 || !!mt.x || !!mt.y); el.classList.toggle('big', b); el.classList.toggle('room', !!(host && room)); };
@@ -4694,7 +4690,7 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
     pin = true; el.classList.add('pin'); want = v.id; const D = v.sim && sim ? sim.D : book(), a = D.층.find((x) => x.층 === view.main);
     win = window.__층별.open(D, { title: v.sim && sim ? W0.title(v.sim) : '층별 도면', floor: a && a.이름, holo: HOOK });
   }, book = () => {
-    const js = I.jobs(), blue = '#5AB0FF', note = (j) => { const r = !j.grp && I.row(j), l = r ? [...r.querySelectorAll('.how li')].map((n) => n.textContent) : [], n = r && r.querySelector('.note'); return (l.length ? l : n ? [n.textContent] : []).join(' · '); };
+    const js = I.jobs(), blue = '#5AB0FF', note = (j) => { const r = !j.grp && I.row(j), l = r ? [...r.querySelectorAll('.how li')].map((n) => [...n.childNodes].map((x) => (x.nodeName === 'B' ? '**' + x.textContent + '**' : x.textContent)).join('')) : [], n = r && r.querySelector('.note'); return (l.length ? l : n ? [n.textContent] : []).join(' · '); };
     const one = new Map(js.map((j) => [j, { 이름: j.name, 상태: j.done ? '완료' : j.bad ? '고장 · 교체' : j.must ? '필수' : '미완료', 메모: note(j), 넓음: j.fl.length > 6, 먼저: view.jobs.length === 1 && view.jobs[0].id === j.id }])), on = new Set([...one.values()].map((c) => c.상태));
     const gears = (f) => { const m = new Map(); for (const d of ((plans && plans.설비) || []).flat()) if (+d.층 === f) for (const g of d.것) { if (!g.이름) continue; const k = [g.기호, g.이름].filter(Boolean).join(' '); m.has(k) ? m.get(k).push(g) : m.set(k, [g]); } return [...m].map(([k, l]) => ({ 이름: k + (l.length > 1 ? ' × ' + l.length : ''), 상태: '설비', 설비: l, 말: l[0].이력 && l[0].이력.length ? '이력 ' + l[0].이력.length + '건' : '' })); };
     return { 이름: '층별 도면', 최고층: N, 지하: B, 단위: '', 합계말: '', 판: js.filter((j) => j.done).length + '/' + js.length, 때: [{ 이름: '', 말: view.jobs.length === 1 ? view.jobs[0].name : '' }], 평면: {},
@@ -4710,7 +4706,7 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
     turn: (dx, first) => { if (!P || el.classList.contains('off')) return false; quick = true; if (first) grip(); home = yaw.t = clamp(yaw.t - dx * PULL, yaw.x - AHEAD, yaw.x + AHEAD); mode(); wake(); return true; },
     hot: (d, c) => { const g = (c && c.설비 && c.설비[0]) || null; if (hovC === d && hovG === g) return; hovC = d; hovG = g; hovS = null; fresh = true; wake(); },
     off: () => {
-      const v = HOOK.was || view, l = v ? v.jobs.map((j) => I.jobs().find((x) => x.id === j.id)).filter(Boolean) : []; win = HOOK.turned = null; if (!host) return; if (sim && view.sim) sim.turn(-1); P = null; home0(); host = null; hovG = hovS = hovC = null; drag = null; el.classList.remove('in', 'off'); info.classList.remove('on'); $('#todayIn').append(el); still.remove(); still = null;
+      const v = HOOK.was || view, l = v ? v.jobs.map((j) => I.jobs().find((x) => x.id === j.id)).filter(Boolean) : []; win = HOOK.turned = null; if (!host) return; if (sim && view.sim) sim.turn(-1); P = null; home0(); host = null; hovG = hovS = hovC = null; drag = null; el.classList.remove('in', 'off'); info.classList.remove('on'); (up() ? document.body : $('#todayIn')).append(el); still.remove(); still = null;
       out.x = out.t = ez.t = 0; yaw.x = yaw.t = home = YAW; yaw.v = 0; tip.x = tip.t = 0; Object.assign(mg, mt); fl.forEach((f) => (f.s.t = 0)); view = null; size(); if (!W) { pin = false; want = ''; el.classList.remove('pin'); return mark(); } go(v && (l.length || !v.jobs.length) ? { ...v, jobs: l } : null, true);
     },
   }, pick = (i) => (view && (view.sim || (view.nm.length > 1 && view.nm.includes(no(i)))) ? go({ ...view, main: no(i) }, true) : go(ofFloor(i), true, true));
@@ -4718,12 +4714,29 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
   const simId = (j) => { const r = I.row(j); return (r && r.dataset.sim) || ''; }, ofJob = (j, main) => ({ id: j.id, jobs: [j], nm: j.nm, main: main || (/지하|주차/.test(j.name) && j.nm.find((f) => f < 0)) || j.nm[0], sim: simId(j) }), ofJobs = (l, k) => ({ id: 'g' + k, jobs: l, nm: l[0].nm, main: l[0].nm[0], sim: '' });
   const ofFloor = (i) => { const l = I.F[i].own; return l.length === 1 ? ofJob(l[0], no(i)) : { id: 'f' + i, jobs: l, nm: [no(i)], main: no(i), sim: '' }; };
   const go = (v, hold, show) => {
-    if (host) { if (!v && win) win.close(); return; } clearTimeout(timer); timer = 0; pin = !!(v && hold); el.classList.toggle('pin', pin); want = v ? v.id : ''; const same = v && view && v.id === view.id && v.main === view.main; if ((v || view) && !same) {
+    if (host) { if (!v && win) win.close(); return; } if (!v && up()) return fall(); clearTimeout(timer); timer = 0; pin = !!(v && hold); el.classList.toggle('pin', pin); want = v ? v.id : ''; const same = v && view && v.id === view.id && v.main === view.main; if ((v || view) && !same) {
       const was = view; view = v; hovC = null; if (!v || !was || v.sim !== was.sim) sim = null; aim(!was || ez.x < .05); ez.t = v ? 1 : 0; out.t = 0; home0();
-      fl.forEach((f, i) => { f.s.t = v && (v.sim ? [v.main] : v.nm).includes(no(i)) ? 1 : 0; f.h.t = 0; }); label(); tell(); fetchFor(v);
+      fl.forEach((f, i) => { f.s.t = v && (v.sim ? [v.main] : v.nm).includes(no(i)) ? 1 : 0; f.h.t = 0; }); label(); tell(); fetchFor(v); if (ph()) fresh = true;
     }
-    mark(); if (v && show) v.jobs.forEach((j, n) => { const r = I.row(j); if (!n) I.go(r); else if (r) { r.classList.remove('pulse'); void r.offsetWidth; r.classList.add('pulse'); } }); wake();
+    mark(); if (v && show) v.jobs.forEach((j, n) => { const r = I.row(j); if (!n && ph()) bring(r); else if (!n) I.go(r); else if (r) { r.classList.remove('pulse'); void r.offsetWidth; r.classList.add('pulse'); } }); wake();
   };
+  const root9 = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, stay = (f) => { root9.style.overflowAnchor = 'none'; const n = $('#todayIn'), y = n.getBoundingClientRect().top; f(); const d = n.getBoundingClientRect().top - y; if (d) scrollBy({ top: d, behavior: 'instant' }); };
+  const bring = (n) => { if (!n || !ph()) return; n = n.closest('ul[hidden]') ? n.closest('.grp') : n; const q = n.getBoundingClientRect(), a = el.getBoundingClientRect().bottom + 6, b = $('#dock').getBoundingClientRect().top - 8; if (q.top < a || q.bottom > b) scrollBy({ top: q.top - a - 4, behavior: calm ? 'instant' : 'smooth' }); };
+  const lively = () => { inside = true; moved = performance.now(); }, rise = (v) => {
+    if (!up()) {
+      stay(() => { el.classList.add('up'); document.body.classList.add('holo-up'); document.body.append(el); }); history.scrollRestoration = 'manual'; if (!(history.state && history.state.holo)) history.pushState({ ...(history.state || {}), holo: 1 }, '');
+      home = yaw.t = YAW; yaw.x = calm ? YAW : YAW - .9; yaw.v = 0; quick = false; size();
+    }
+    lively(); go(v, true); bring(I.row(v.jobs[0]));
+  }, fall = (back) => {
+    if (!up()) return; stay(() => { el.classList.remove('up', 'kb'); document.body.classList.remove('holo-up'); if (!host) $('#todayIn').append(el); }); inside = false;
+    if (!host) { clearTimeout(timer); timer = 0; view = sim = null; pin = quick = false; want = ''; drag = null; ez.x = ez.t = ez.v = tip.x = tip.t = tip.v = 0; home = yaw.x = yaw.t = YAW; for (const m of [mg, mt]) Object.assign(m, { m: 1, x: 0, y: 0 }); fl.forEach((f) => { f.s.x = f.s.t = f.h.x = f.h.t = 0; }); el.classList.remove('pin', 'foc', 'big'); say.replaceChildren(); size(); mark(); }
+    if (!back && history.state && history.state.holo) history.back(); setTimeout(() => { if (up()) return; root9.style.overflowAnchor = ''; history.scrollRestoration = 'auto'; }, 400);
+  }, typing = (n) => !!(n && n.matches && n.matches('input[type=text],textarea') && !n.readOnly);
+  if (history.state && history.state.holo) history.replaceState({ ...history.state, holo: 0 }, '');
+  addEventListener('popstate', () => { if (up() && !(history.state && history.state.holo)) fall(true); }); phone.addEventListener('change', () => fall()); { const m = new MutationObserver(() => { if (document.body.dataset.tab !== 'day' || $('#board').hidden) fall(); }); m.observe(document.body, { attributes: true, attributeFilter: ['data-tab'] }); m.observe($('#board'), { attributes: true, attributeFilter: ['hidden'] }); }
+  document.addEventListener('focusin', (e) => { if (ph() && typing(e.target)) { el.classList.add('kb'); size(); } });
+  document.addEventListener('focusout', (e) => { const n = e.target.closest && e.target.closest('.item'); setTimeout(() => { if (!el.classList.contains('kb') || typing(document.activeElement)) return; el.classList.remove('kb'); size(); bring(n); }, 150); });
   const fetchFor = async (v) => {
     const W0 = window.__업무그림; if (!v || !W0) return; if (!plans && W0.plan) { const p = await W0.plan(); if (p && p.평면) { plans = p; fresh = true; if (p.설비 && X9.gear(p.설비.flat().filter((d) => +d.층 === 1).flatMap((d) => d.것))) solidKey = ''; if (view) { drawAt = performance.now(); tell(); } wake(); } }
     if (!v.sim) return; const D = await W0.get(v.sim); if (!D || !view || view.sim !== v.sim) return; let last = (D.때 || [{}]).length - 1; const pick = (x) => (Array.isArray(x) ? x[last] : x), S = (c) => pick(c.상태), good = D.상태[0].이름, col = Object.fromEntries(D.상태.map((s) => [s.이름, s.색])), at = (f) => D.층.find((a) => a.층 === f);
@@ -4769,7 +4782,9 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
   }, { passive: true });
   document.documentElement.addEventListener('mouseleave', () => { inside = false; if (!pin) { want = ''; clearTimeout(timer); timer = setTimeout(() => go(null), 420); } glow(); });
   document.addEventListener('click', (e) => {
-    const hit = (q) => e.target.closest && e.target.closest(q); if (!W || !hit('.wrap,body') || hit('.holo,button,input,textarea,select,a,label,.dock,.flv,[role=dialog]') || !e.target.isConnected) return; const j = I.jobs()[I.at(hit('.item'))];
+    const hit = (q) => e.target.closest && e.target.closest(q);
+    if (phone.matches) { const j = !host && !win && !hit('.holo,button,input,textarea,select,a,label,.dock,.flv,[role=dialog]') && !(hit('.item[data-sim]') && hit('.t')) && e.target.isConnected && I.jobs()[I.at(hit('.item'))]; if (j) { if (!(up() && view && view.id === j.id)) rise(ofJob(j)); else if (e.detail < 2) fall(); } return; }
+    if (!W || !hit('.wrap,body') || hit('.holo,button,input,textarea,select,a,label,.dock,.flv,[role=dialog]') || !e.target.isConnected) return; const j = I.jobs()[I.at(hit('.item'))];
     if (j) { if (!(pin && view.id === j.id)) go(ofJob(j), true); else if (e.detail < 2) free(); } else if (pin) go(null);
   });
   const free = () => { const n = document.querySelector('.item:hover'), j = n && I.jobs()[I.at(n)]; go(null); want = j ? j.id : ''; };
@@ -4790,10 +4805,10 @@ body:not([data-tab="eq"]) #eqPage{display:none!important}
   }, { passive: true });
   const lay2 = () => { if (G) { draw(); if (!host) base(); } }, drop = () => { if (!drag) return; const was2 = drag; swung = drag.on && !drag.pan; drag = null; cv.classList.remove('grab'); if (swung && !was2.pan) home = yaw.t; };
   cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop); cv.addEventListener('pointerleave', () => { point(null); if (!drag) glow(); });
-  cv.addEventListener('click', (e) => { if (swung) { swung = false; return; } const { s, door, g, cam } = spot(e); if (e.pointerType === 'touch' && P0() && (cam || s || g)) { const q = cam || (s ? s[6] : g); if (q === held && !room && (door || g)) roomTo(door || roomOf(g) || '', g); else point(g, s ? s[6] : null, cam); return; } if (cam) return; if (door || g) { if (!room) roomTo(door || roomOf(g) || '', g); return; } const i = P0() ? -1 : floorAt(e); if (i >= 0) pick(i); else if (!host) go(null); });
-  cv.addEventListener('dblclick', () => { if (!host) go(null); quick = false; home = yaw.t = yaw.x + ((YAW - yaw.x + Math.PI) % PI2 + PI2) % PI2 - Math.PI; if (room) roomTo(room === '#' ? '' : room, roomG); else home0(); });
+  cv.addEventListener('click', (e) => { if (swung) { swung = false; return; } const { s, door, g, cam } = spot(e); if (e.pointerType === 'touch' && P0() && (cam || s || g)) { const q = cam || (s ? s[6] : g); if (q === held && !room && (door || g)) roomTo(door || roomOf(g) || '', g); else point(g, s ? s[6] : null, cam); return; } if (cam) return; if (door || g) { if (!room) roomTo(door || roomOf(g) || '', g); return; } let i = P0() ? -1 : floorAt(e); if (ph()) { lively(); if (i < 0) return; if (!I.F[i].own.length) i = [1, -1, 2, -2].map((d) => i + d).find((k) => I.F[k] && I.F[k].own.length) ?? i; }    if (i >= 0) pick(i); else if (!host) go(null); });
+  cv.addEventListener('dblclick', () => { if (!host && !up()) go(null); quick = false; home = yaw.t = yaw.x + ((YAW - yaw.x + Math.PI) % PI2 + PI2) % PI2 - Math.PI; if (room) roomTo(room === '#' ? '' : room, roomG); else home0(); });
   el.addEventListener('wheel', (e) => { e.preventDefault(); const q = cv.getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top, m = clamp(mt.m * Math.exp(-e.deltaY * .0013), .7, P && P.gear ? 18 : 6), k = m / mt.m; if (Math.abs(m - 1) < .04 && !(e.detail && Math.abs(mt.m - 1) < .04)) { if (room) home0(); else { hold(0, 0, 0); Object.assign(mt, { m: 1, x: 0, y: 0 }); } } else Object.assign(mt, { m, x: x - (x - mt.x) * k, y: y - (y - mt.y) * k }); auto = false; mode(); moved = performance.now(); wake(); }, { passive: false });
-  X9.pinch(el, el, (dx, dy) => { if (!W) return; for (const [k, d, n] of [['x', dx, W], ['y', dy, H]]) { const to = clamp(mt[k] + d, 70 - n * mt.m, n - 70); mg[k] += to - mt[k]; mt[k] = to; } auto = false; mode(); if (host) fresh = true; else lay2(); wake(); }); shut.type = 'button'; shut.addEventListener('click', () => wide()); addEventListener('blur', wake); new ResizeObserver(size).observe(el); $('#todayIn').append(el);
+  X9.pinch(el, el, (dx, dy) => { if (!W) return; for (const [k, d, n] of [['x', dx, W], ['y', dy, H]]) { const to = clamp(mt[k] + d, 70 - n * mt.m, n - 70); mg[k] += to - mt[k]; mt[k] = to; } auto = false; mode(); if (host) fresh = true; else lay2(); wake(); }); shut.type = 'button'; shut.addEventListener('click', () => wide()); off9.type = 'button'; off9.setAttribute('aria-label', '건물 닫기'); off9.addEventListener('click', () => fall()); for (const k of ['touchstart', 'touchmove']) el.addEventListener(k, (e) => { if (ph()) e.stopPropagation(); }, { passive: true });    addEventListener('blur', wake); new ResizeObserver(size).observe(el); $('#todayIn').append(el);
   const 모형 = { FORM, cuts, hides, 평면: read, 토막: seg, 방만: only, 차례: queue, form: (g, k) => form(g, k, 'eq'), shape: (to, o, ...v) => { const was = [P, blk, below]; [P, blk, below] = [o.P, o.solid, false]; try { shape(to, ...v); } finally { [P, blk, below] = was; } } };
   const fold = (v, quiet) => {
     if (v && W) go(null); document.body.classList.toggle('nobld', v); if (!quiet) { try { localStorage.setItem('mb_nobld', v ? '1' : ''); } catch {  } (v ? opn : shr).focus({ preventScroll: true }); }
