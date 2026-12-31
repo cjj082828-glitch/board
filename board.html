@@ -3323,7 +3323,7 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   .flv-h3 .flv-win{width:min(1640px,100%);height:min(1000px,100%)}
   .flv-h3 .flv-plan{background:radial-gradient(70% 80% at 50% 52%,#14303F,#0D1820 72%)}
   .flv-h3 .flv-body{grid-template:"bld head strip" 52px "bld plan plan" minmax(0,1fr) "bld list list" clamp(104px,20vh,190px)/230px 540px minmax(0,1fr)}
-  .flv-h3 .flv-step h3{width:104px}.flv-h3 .flv-list .on1{border-color:#7FE3FF}
+  .flv-h3 .flv-step h3{width:auto;min-width:104px}.flv-h3 .flv-list .on1{border-color:#7FE3FF}
 }
 @media (min-width:880px){
   body:not(.nobld)[data-tab="day"]:has(#board:not([hidden])){--left:min(50vw,100vw - 460px)}
@@ -3341,10 +3341,17 @@ h1{font-size:clamp(30px,4.8vw,44px);letter-spacing:-.03em}
   body[data-tab="day"] .top-r{flex-wrap:nowrap;width:100%}body[data-tab="day"] .progress{flex:1;min-width:0;white-space:nowrap}body[data-tab="day"] #toToday{order:1}
   body[data-tab="day"] .tabs{flex-wrap:nowrap}body[data-tab="day"] .tabs>.seg{flex-wrap:wrap;min-width:0;gap:2px;padding:3px}body[data-tab="day"] .tabs .tab{padding:0 5px;font-size:14px}body[data-tab="day"] .tabs>.out{flex:none;margin-left:auto;white-space:nowrap}
 }
-@media (min-width:1500px){
-  .flv-h3 .flv-body{grid-template:"bld head strip strip" 52px "bld plan plan list" minmax(0,1fr)/336px 540px minmax(0,1fr) 320px}
+@media (min-width:1200px){
+  .flv-h3 .flv-win{grid-template:"t sum say seg x" 52px "body body body body body" minmax(0,1fr)/auto auto minmax(0,1fr) auto auto}
+  .flv-h3 .flv-x{align-self:center}
+  .flv-h3 .flv-say{display:-webkit-box;font-size:14.5px;line-height:1.35;white-space:normal;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .flv-h3 .flv-sum{align-self:center;gap:8px}.flv-h3 .flv-sum>*{height:44px;gap:8px;padding:0 12px}.flv-h3 .flv-sum b{font-size:20px}
+  .flv-h3 .flv-body{grid-template:"bld head strip strip" 52px "bld plan plan list" minmax(0,1fr)/230px 540px minmax(0,1fr) 290px}
   .flv-h3 .flv-list{grid-template-columns:minmax(0,1fr)}
 }
+@media (min-width:1200px) and (max-width:1499.98px){.flv-h3 .flv-seg button{min-width:0;padding:0 11px}.flv-h3 .flv-seg i{display:none}}
+@media (min-width:1200px) and (max-height:760px){.flv-h3{padding:12px}.flv-h3 .flv-win{padding:12px 20px 16px;row-gap:8px}}
+@media (min-width:1500px){.flv-h3 .flv-body{grid-template-columns:336px 540px minmax(0,1fr) 320px}}
 @media (min-width:1200px){
   body:not(.nobld)[data-tab="day"]:has(#board:not([hidden])){--left:min(66.6vw,100vw - 460px)}
   body[data-tab="day"] .top{flex-wrap:nowrap;gap:16px}body[data-tab="day"] .top-r{margin-left:auto;flex-wrap:nowrap}body[data-tab="day"] .progress{min-width:clamp(120px,9vw,210px)}
