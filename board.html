@@ -531,7 +531,8 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
   body.mail-on .dock-in{margin-left:max(calc(50% - 430px),calc(var(--mail-w) + 12px))}
   body.mail-on .wrap{padding-bottom:calc(170px + min(62vh,600px))}
 }
-.mail-row{flex:none;display:flex;flex-direction:column;gap:2px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.mail-i{flex:none;display:flex;gap:6px}.mail-del{flex:none;min-width:52px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer}.mail-del:hover{color:var(--ink)}.mail-del.arm{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.mail-row{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit;text-align:left;cursor:pointer}
 .mail-row:hover{border-color:color-mix(in srgb,var(--ink-2) 45%,var(--line))}
 .mail-t{font-size:15.5px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
 .mail-s{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -1158,7 +1159,7 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
       for (const x of arr(mails)) {
         const b = el('button', 'mail-row'); b.type = 'button';
         b.append(el('span', 'mail-t', x.title), el('span', 'mail-s', [x.to, isDate(x.date) ? md(x.date) + ' (' + dow(x.date) + ')' : ''].filter(Boolean).join(' · ')));
-        b.addEventListener('click', () => pick(x.id)); box.append(b);
+        b.addEventListener('click', () => pick(x.id)); const w = el('div', 'mail-i'); w.append(b, delMail(x)); box.append(w);
       }
       return;
     }
@@ -1166,6 +1167,16 @@ body.kb-dock .dock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-fi
     back.addEventListener('click', () => pick(''));
     h1.append(back, copyBtn(m.title, null, '제목 복사')); h2.append(copyBtn(m.body, null, '본문 복사'));
     box.append(h1, el('div', 'mail-x', m.title), h2, el('div', 'mail-x', m.body));
+  }
+  function delMail(m) {
+    const b = el('button', 'mail-del', '삭제'); b.type = 'button'; b.setAttribute('aria-label', m.title + ' 삭제');
+    b.addEventListener('click', () => seeArm(b, '삭제', '지울까?', () => { b.disabled = true; b.textContent = '지우는 중…'; seeQ = seeQ.then(async () => {
+      try {
+        const s = await ref('mails').get(), d = s.exists ? s.data() : null, v = d && typeof d.v === 'string' ? await dec(d.v) : null, l = arr(v && v.list), g = l.filter((x) => x && x.id === m.id);
+        if (g.length) await put('mails', Object.assign({}, v, { list: l.filter((x) => x && x.id !== m.id), gone: [...g, ...arr(v.gone).filter((x) => x && x.id !== m.id)].slice(0, 30) }));
+        toast('메일 지웠어');
+      } catch (e) { toast('못 지웠어 · 다시 해 줘'); b.disabled = false; b.textContent = '삭제'; }
+    }); })); return b;
   }
   function closeDock() { $('dockPanel').hidden = true; }
   function growChat() { const x = $('chatText'); x.style.height = 'auto'; x.style.height = Math.min(Math.max(x.scrollHeight, 42), 140) + 'px'; x.style.overflowY = x.scrollHeight > 140 ? 'auto' : 'hidden'; }
